@@ -1,21 +1,46 @@
-import {Component,inject} from '@angular/core';
-import {Router} from '@angular/router';
-import {AuthService,AuthUsuario} from '../../../../core/services/auth.service';
-import {LogoComponent} from '../../../../shared/components/ui/logo/logo.component';
-import {SelectionCardComponent} from '../../../../shared/components/ui/selection-card/selection-card.component';
-import {PortalButtonComponent} from '../../../../shared/components/ui/portal-button/portal-button.component';
+import {
+  Component,
+  inject
+} from '@angular/core';
+
+import {
+  Router
+} from '@angular/router';
+
+import {
+  AuthService,
+  AuthUsuario
+} from '../../../../core/services/auth.service';
+
+import {
+  LogoComponent
+} from '../../../../shared/components/ui/logo/logo.component';
+
+import {
+  SelectionCardComponent
+} from '../../../../shared/components/ui/selection-card/selection-card.component';
+
+import {
+  PortalButtonComponent
+} from '../../../../shared/components/ui/portal-button/portal-button.component';
 
 
 @Component({
   selector: 'app-integrante-dashboard',
+
   standalone: true,
+
   imports: [
     LogoComponent,
     SelectionCardComponent,
     PortalButtonComponent
   ],
-  templateUrl: './integrante-dashboard.component.html',
-  styleUrl: './integrante-dashboard.component.scss'
+
+  templateUrl:
+    './integrante-dashboard.component.html',
+
+  styleUrl:
+    './integrante-dashboard.component.scss'
 })
 export class IntegranteDashboardComponent {
 
@@ -26,18 +51,23 @@ export class IntegranteDashboardComponent {
     inject(Router);
 
 
-  readonly usuario: AuthUsuario | null =
-    this.authService.obterUsuario();
+  readonly usuario:
+    AuthUsuario | null =
+      this.authService.obterUsuario();
 
 
-  
+  private readonly materiaisLouvorUrl =
+    'https://drive.google.com/drive/folders/1h2XLZr6nAgIDdDhHiFTvv8BrElGjFnNh';
+
+
   selecionarOpcao(
     opcao:
       | 'disponibilidade'
       | 'louvores'
       | 'minha-escala'
       | 'escala-completa'
-    ): void {
+      | 'materiais'
+  ): void {
 
     if (
       opcao ===
@@ -90,15 +120,33 @@ export class IntegranteDashboardComponent {
       return;
     }
 
+
+    if (
+      opcao ===
+      'materiais'
+    ) {
+
+      window.open(
+        this.materiaisLouvorUrl,
+        '_blank',
+        'noopener,noreferrer'
+      );
+
+      return;
+    }
+
   }
+
 
   sair(): void {
 
     this.authService.logout();
 
+
     void this.router.navigate([
       '/louvor'
     ]);
+
   }
 
 }
