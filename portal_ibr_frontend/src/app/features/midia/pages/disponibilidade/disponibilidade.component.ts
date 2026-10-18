@@ -1,16 +1,17 @@
 import {Component,inject,OnInit} from '@angular/core';
 import {Router} from '@angular/router';
-import {forkJoin} from 'rxjs';
-import {AuthService,AuthUsuario} from '../../../../core/services/auth.service';
-import {DataDisponivel,DisponibilidadesService,SalvarDisponibilidadeRequest} from '../../../../core/services/disponibilidades.service';
-import {Escala,EscalasService} from '../../../../core/services/escalas.service';
+import { forkJoin} from 'rxjs';
+import { AuthService, AuthUsuario} from '../../../../core/services/auth.service';
+import {DataDisponivel, DisponibilidadeItem, DisponibilidadesService, SalvarDisponibilidadeRequest} from '../../../../core/services/disponibilidades.service';
+import {Escala, EscalasService} from '../../../../core/services/escalas.service';
 import {PortalSnackbarService} from '../../../../core/services/portal-snackbar.service';
-import {PortalButtonComponent} from '../../../../shared/components/ui/portal-button/portal-button.component';
+import { PortalButtonComponent} from '../../../../shared/components/ui/portal-button/portal-button.component';
 import {PortalLoadingComponent} from '../../../../shared/components/ui/portal-loading/portal-loading.component';
-import {PortalEmptyStateComponent} from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
+import { PortalEmptyStateComponent} from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
 
 
 interface DataDisponibilidadeTela {
+
   data_id: string;
 
   data: string;
@@ -80,17 +81,28 @@ export class DisponibilidadeComponent
   datas:
     DataDisponibilidadeTela[] = [];
 
-  carregando = false;
 
-  salvando = false;
+  private disponibilidadesSalvas:
+    DisponibilidadeItem[] = [];
+
+
+  carregando =
+    false;
+
+
+  salvando =
+    false;
 
 
   ngOnInit(): void {
+
     this.carregarDisponibilidades();
+
   }
 
 
   get temDatasEmEdicao(): boolean {
+
     return this.datas.some(
       item =>
         !item.escala_criada
@@ -101,35 +113,44 @@ export class DisponibilidadeComponent
           item.editando
         )
     );
+
   }
 
 
   get possuiAlteracao(): boolean {
+
     return this.datas.some(
       item =>
         item.editando
     );
+
   }
 
 
   private carregarDisponibilidades():
     void {
 
-    if (!this.usuario?.id) {
+    if (
+      !this.usuario?.id
+    ) {
 
       this.snackbar.error(
         'Não foi possível identificar o integrante.'
       );
 
+
       void this.router.navigate([
         '/midia/integrante'
       ]);
 
+
       return;
+
     }
 
 
-    this.carregando = true;
+    this.carregando =
+      true;
 
 
     forkJoin({
@@ -173,6 +194,23 @@ export class DisponibilidadeComponent
           response.escalasLouvor.data;
 
 
+        /*
+         * Mantemos uma cópia completa
+         * das disponibilidades já salvas.
+         *
+         * Isso é importante porque datas
+         * antigas deixam de aparecer na tela,
+         * mas não podem ser apagadas do banco
+         * quando o usuário salvar novamente.
+         */
+        this.disponibilidadesSalvas =
+          disponibilidadesSalvas.map(
+            item => ({
+              ...item
+            })
+          );
+
+
         this.prepararDatas(
           datasDisponiveis,
           disponibilidadesSalvas,
@@ -182,6 +220,7 @@ export class DisponibilidadeComponent
 
         this.carregando =
           false;
+
       },
 
 
@@ -200,9 +239,11 @@ export class DisponibilidadeComponent
         this.snackbar.error(
           mensagem
         );
+
       }
 
     });
+
   }
 
 
@@ -210,100 +251,164 @@ export class DisponibilidadeComponent
     datasDisponiveis:
       DataDisponivel[],
 
-    disponibilidadesSalvas: {
-      data_id: string;
-      data: string;
-      disponivel: boolean;
-    }[],
+    disponibilidadesSalvas:
+      DisponibilidadeItem[],
 
     escalasLouvor:
       Escala[]
   ): void {
 
-    if (!this.usuario?.id) {
+    if (
+      !this.usuario?.id
+    ) {
+
       return;
+
     }
+
+
+    const hoje =
+      this.obterDataHoje();
 
 
     this.datas =
       datasDisponiveis
 
-        .filter(data => {
+        /*
+         * Datas anteriores a hoje
+         * não aparecem mais para o
+         * integrante.
+         *
+         * A data de hoje permanece.
+         */
+        .filter(
+          data =>
+            data.data >= hoje
+        )
 
-          const disponibilidadeSalva =
-            disponibilidadesSalvas.find(
-              item =>
-                item.data_id
-                ===
-                data._id
+        /*
+         * Se a escala da Mídia já foi
+         * criada, a data só continua
+         * aparecendo caso o integrante
+         * já tenha preenchido aquela data.
+         */
+        .filter(
+          data => {
+
+            const disponibilidadeSalva =
+              disponibilidadesSalvas.find(
+                item =>
+                  item.data_id ===
+                  data._id
+              );
+
+
+            return (
+              !data.escala_criada
+              ||
+              !!disponibilidadeSalva
             );
 
+          }
+        )
 
-          return (
-            !data.escala_criada
-            ||
-            !!disponibilidadeSalva
-          );
-        })
+        .sort(
+          (a, b) =>
+            a.data.localeCompare(
+              b.data
+            )
+        )
 
-        .map(data => {
+        .map(
+          data => {
 
-          const disponibilidadeSalva =
-            disponibilidadesSalvas.find(
-              item =>
-                item.data_id
-                ===
-                data._id
-            );
-
-
-          const bloqueadaPorLouvor =
-            this.estaEscaladoNoLouvor(
-              data.data,
-              escalasLouvor
-            );
+            const disponibilidadeSalva =
+              disponibilidadesSalvas.find(
+                item =>
+                  item.data_id ===
+                  data._id
+              );
 
 
-          const salva =
-            !!disponibilidadeSalva;
+            const bloqueadaPorLouvor =
+              this.estaEscaladoNoLouvor(
+                data.data,
+                escalasLouvor
+              );
 
 
-          return {
+            const salva =
+              !!disponibilidadeSalva;
 
-            data_id:
-              data._id,
 
-            data:
-              data.data,
+            /*
+             * Se a escala da Mídia já foi
+             * criada, preservamos exatamente
+             * o valor que já estava salvo.
+             *
+             * Isso evita tentar alterar uma
+             * disponibilidade bloqueada ao
+             * salvar outra data.
+             */
+            let disponivel =
+              disponibilidadeSalva
+                ? disponibilidadeSalva
+                    .disponivel
+                : true;
 
-            tipo:
-              data.tipo,
 
-            nome_evento:
-              data.nome_evento,
-
-            bloqueadaPorLouvor,
-
-            escala_criada:
-              data.escala_criada,
-
-            salva,
-
-            editando:
-              !salva
-              &&
-              !data.escala_criada,
-
-            disponivel:
+            /*
+             * Enquanto a escala da Mídia
+             * ainda não foi criada, uma
+             * escala no Louvor bloqueia
+             * automaticamente a pessoa
+             * como indisponível na Mídia.
+             */
+            if (
               bloqueadaPorLouvor
-                ? false
-                : disponibilidadeSalva
-                  ? disponibilidadeSalva
-                      .disponivel
-                  : true
-          };
+              &&
+              !data.escala_criada
+            ) {
 
-        });
+              disponivel =
+                false;
+
+            }
+
+
+            return {
+
+              data_id:
+                data._id,
+
+              data:
+                data.data,
+
+              tipo:
+                data.tipo,
+
+              nome_evento:
+                data.nome_evento,
+
+              bloqueadaPorLouvor,
+
+              escala_criada:
+                data.escala_criada,
+
+              salva,
+
+              editando:
+                !salva
+                &&
+                !data.escala_criada,
+
+              disponivel
+
+            };
+
+          }
+        );
+
   }
 
 
@@ -312,36 +417,47 @@ export class DisponibilidadeComponent
     escalasLouvor: Escala[]
   ): boolean {
 
-    if (!this.usuario?.id) {
+    if (
+      !this.usuario?.id
+    ) {
+
       return false;
+
     }
 
 
     const escalaDaData =
       escalasLouvor.find(
         escala =>
-          escala.data === data
+          escala.data ===
+          data
       );
 
 
-    if (!escalaDaData) {
+    if (
+      !escalaDaData
+    ) {
+
       return false;
+
     }
 
 
     return Object
       .values(
-        escalaDaData.funcoes ?? {}
+        escalaDaData.funcoes
+        ??
+        {}
       )
       .some(
         integrantes =>
           integrantes.some(
             integrante =>
-              integrante.id
-              ===
+              integrante.id ===
               this.usuario?.id
           )
       );
+
   }
 
 
@@ -353,7 +469,9 @@ export class DisponibilidadeComponent
     if (
       item.escala_criada
     ) {
+
       return;
+
     }
 
 
@@ -365,7 +483,9 @@ export class DisponibilidadeComponent
         'Você já está escalado no Ministério de Louvor nesta data.'
       );
 
+
       return;
+
     }
 
 
@@ -374,12 +494,15 @@ export class DisponibilidadeComponent
       &&
       !item.editando
     ) {
+
       return;
+
     }
 
 
     item.disponivel =
       !item.disponivel;
+
   }
 
 
@@ -391,7 +514,9 @@ export class DisponibilidadeComponent
     if (
       item.escala_criada
     ) {
+
       return;
+
     }
 
 
@@ -403,12 +528,15 @@ export class DisponibilidadeComponent
         'Você já está escalado no Ministério de Louvor nesta data.'
       );
 
+
       return;
+
     }
 
 
     item.editando =
       true;
+
   }
 
 
@@ -421,12 +549,115 @@ export class DisponibilidadeComponent
       ||
       !this.temDatasEmEdicao
     ) {
+
       return;
+
     }
 
 
     this.salvando =
       true;
+
+
+    /*
+     * Começamos com tudo que já estava
+     * salvo no banco.
+     *
+     * Assim preservamos datas antigas
+     * que não aparecem mais na tela.
+     */
+    const disponibilidadesMap =
+      new Map<
+        string,
+        DisponibilidadeItem
+      >();
+
+
+    this.disponibilidadesSalvas.forEach(
+      item => {
+
+        disponibilidadesMap.set(
+          item.data_id,
+          {
+            ...item
+          }
+        );
+
+      }
+    );
+
+
+    /*
+     * Depois atualizamos somente as
+     * datas atualmente visíveis.
+     */
+    this.datas.forEach(
+      item => {
+
+        const disponibilidadeAnterior =
+          disponibilidadesMap.get(
+            item.data_id
+          );
+
+
+        let disponivel =
+          item.disponivel;
+
+
+        /*
+         * Data com escala da Mídia criada
+         * não pode ser modificada pelo
+         * integrante.
+         */
+        if (
+          item.escala_criada
+          &&
+          disponibilidadeAnterior
+        ) {
+
+          disponivel =
+            disponibilidadeAnterior
+              .disponivel;
+
+        } else if (
+          item.bloqueadaPorLouvor
+        ) {
+
+          disponivel =
+            false;
+
+        }
+
+
+        disponibilidadesMap.set(
+          item.data_id,
+          {
+
+            data_id:
+              item.data_id,
+
+            data:
+              item.data,
+
+            disponivel
+
+          }
+        );
+
+      }
+    );
+
+
+    const disponibilidades =
+      Array.from(
+        disponibilidadesMap.values()
+      )
+        .sort(
+          (a, b) =>
+            a.data.localeCompare(
+              b.data
+            )
+        );
 
 
     const dados:
@@ -441,23 +672,8 @@ export class DisponibilidadeComponent
       ministerio:
         'Midia',
 
-      disponibilidades:
-        this.datas.map(
-          item => ({
+      disponibilidades
 
-            data_id:
-              item.data_id,
-
-            data:
-              item.data,
-
-            disponivel:
-              item.bloqueadaPorLouvor
-                ? false
-                : item.disponivel
-
-          })
-        )
     };
 
 
@@ -473,21 +689,55 @@ export class DisponibilidadeComponent
             false;
 
 
+          /*
+           * Atualizamos a cópia local
+           * completa depois do salvamento.
+           */
+          this.disponibilidadesSalvas =
+            dados.disponibilidades.map(
+              item => ({
+                ...item
+              })
+            );
+
+
           this.datas =
             this.datas.map(
-              item => ({
-                ...item,
+              item => {
 
-                salva: true,
+                const salva =
+                  dados.disponibilidades.find(
+                    disponibilidade =>
+                      disponibilidade.data_id ===
+                      item.data_id
+                  );
 
-                editando: false
-              })
+
+                return {
+
+                  ...item,
+
+                  disponivel:
+                    salva?.disponivel
+                    ??
+                    item.disponivel,
+
+                  salva:
+                    true,
+
+                  editando:
+                    false
+
+                };
+
+              }
             );
 
 
           this.snackbar.success(
             'Disponibilidade salva com sucesso.'
           );
+
         },
 
 
@@ -506,9 +756,49 @@ export class DisponibilidadeComponent
           this.snackbar.error(
             mensagem
           );
+
         }
 
       });
+
+  }
+
+
+  private obterDataHoje():
+    string {
+
+    const hoje =
+      new Date();
+
+
+    const ano =
+      hoje.getFullYear();
+
+
+    const mes =
+      String(
+        hoje.getMonth() + 1
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    const dia =
+      String(
+        hoje.getDate()
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    return (
+      `${ano}-${mes}-${dia}`
+    );
+
   }
 
 
@@ -521,12 +811,15 @@ export class DisponibilidadeComponent
       mes,
       dia
     ] =
-      data.split('-');
+      data.split(
+        '-'
+      );
 
 
     return (
       `${dia}/${mes}/${ano}`
     );
+
   }
 
 
@@ -536,15 +829,19 @@ export class DisponibilidadeComponent
   ): string {
 
     if (
-      item.tipo === 'Outros'
+      item.tipo ===
+        'Outros'
       &&
       item.nome_evento
     ) {
+
       return item.nome_evento;
+
     }
 
 
     return item.tipo;
+
   }
 
 
@@ -553,6 +850,7 @@ export class DisponibilidadeComponent
     void this.router.navigate([
       '/midia/integrante'
     ]);
+
   }
 
 }

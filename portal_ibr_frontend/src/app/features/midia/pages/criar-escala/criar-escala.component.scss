@@ -6,325 +6,699 @@
 
 .criar-escala-page {
   min-height: 100vh;
-  padding: variables.$space-6;
 
-  background: variables.$background;
+  padding:
+    variables.$space-6;
+
+  background:
+    variables.$background;
 }
 
 .criar-escala-container {
   width: 100%;
   max-width: 980px;
-  margin: 0 auto;
+
+  margin:
+    0 auto;
 
   display: flex;
   flex-direction: column;
-  gap: variables.$space-6;
+
+  gap:
+    variables.$space-6;
 }
+
+
+/* =====================================
+   CABEÇALHO
+   ===================================== */
 
 .criar-escala-header {
   display: flex;
   flex-direction: column;
-  gap: variables.$space-2;
+
+  gap:
+    variables.$space-2;
+
 
   span {
-    color: variables.$primary;
-    font-size: variables.$font-size-sm;
-    font-weight: variables.$font-weight-semibold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color:
+      variables.$primary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    font-weight:
+      variables.$font-weight-semibold;
+
+    letter-spacing:
+      0.08em;
+
+    text-transform:
+      uppercase;
   }
+
 
   h1 {
     margin: 0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-xxl;
-    font-weight: variables.$font-weight-bold;
-    line-height: 1.2;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-xxl;
+
+    font-weight:
+      variables.$font-weight-bold;
+
+    line-height:
+      1.2;
   }
+
 
   p {
     margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-md;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-md;
+
+    line-height:
+      1.5;
   }
 }
 
+
+/* =====================================
+   CARD PRINCIPAL
+   ===================================== */
+
 .criar-escala-card {
-  padding: variables.$space-6;
+  padding:
+    variables.$space-6;
 
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-6;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-large;
-  background: variables.$surface;
-  box-shadow: variables.$shadow-small;
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-6;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface;
+
+  box-shadow:
+    variables.$shadow-small;
 }
+
+
+/* =====================================
+   FILTROS
+   ===================================== */
+
+.filtros-escala {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap:
+    variables.$space-4;
+
+  align-items:
+    start;
+}
+
+
+/* =====================================
+   SEM DATAS NO MÊS
+   ===================================== */
+
+.sem-datas-mes {
+  padding:
+    variables.$space-4;
+
+  display: flex;
+
+  align-items:
+    flex-start;
+
+  gap:
+    variables.$space-3;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-medium;
+
+  background:
+    variables.$surface-secondary;
+
+
+  > .material-icons {
+    flex-shrink: 0;
+
+    color:
+      variables.$text-secondary;
+  }
+
+
+  > div {
+    display: flex;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-1;
+  }
+
+
+  strong {
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    font-weight:
+      variables.$font-weight-semibold;
+  }
+
+
+  p {
+    margin: 0;
+
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.5;
+  }
+}
+
+
+/* =====================================
+   RESUMO DA DATA
+   ===================================== */
 
 .data-resumo {
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-4;
+
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-4;
 }
 
 .status-escala {
-  padding: variables.$space-4;
+  padding:
+    variables.$space-4;
 
   display: flex;
-  align-items: flex-start;
-  gap: variables.$space-3;
 
-  border-radius: variables.$radius-medium;
+  align-items:
+    flex-start;
+
+  gap:
+    variables.$space-3;
+
+  border-radius:
+    variables.$radius-medium;
+
 
   .material-icons {
-    flex-shrink: 0;
+    flex-shrink:
+      0;
   }
+
 
   div {
     display: flex;
-    flex-direction: column;
-    gap: variables.$space-1;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-1;
   }
 
+
   strong {
-    color: variables.$text-primary;
-    font-size: variables.$font-size-md;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-md;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
+
 
   p {
     margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.5;
   }
 }
 
 .status-nova {
-  border: 1px solid variables.$border;
-  background: variables.$primary-soft;
+  border:
+    1px solid
+    variables.$border;
+
+  background:
+    variables.$primary-soft;
+
 
   .material-icons {
-    color: variables.$primary;
+    color:
+      variables.$primary;
   }
 }
 
 .status-existente {
-  border: 1px solid variables.$border;
-  background: variables.$warning-soft;
+  border:
+    1px solid
+    variables.$border;
+
+  background:
+    variables.$warning-soft;
+
 
   .material-icons {
-    color: variables.$warning;
+    color:
+      variables.$warning;
   }
 }
 
 .disponibilidade-resumo {
-  padding: variables.$space-4;
+  padding:
+    variables.$space-4;
 
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-1;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-medium;
-  background: variables.$surface-secondary;
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-1;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-medium;
+
+  background:
+    variables.$surface-secondary;
+
 
   strong {
-    color: variables.$text-primary;
-    font-size: variables.$font-size-md;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-md;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
+
 
   p {
     margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.5;
   }
 }
 
+
+/* =====================================
+   FUNÇÕES
+   ===================================== */
+
 .funcoes-section {
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-5;
+
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-5;
 }
 
 .funcoes-header {
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-1;
+
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-1;
+
 
   h2 {
     margin: 0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-lg;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-lg;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
+
 
   p {
     margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.5;
   }
 }
 
 .funcoes-grid {
   display: grid;
+
   grid-template-columns:
-    repeat(3, minmax(0, 1fr));
-  gap: variables.$space-4;
+    repeat(
+      3,
+      minmax(0, 1fr)
+    );
+
+  gap:
+    variables.$space-4;
 }
 
 .funcao-item {
-  min-width: 0;
+  min-width:
+    0;
 
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-2;
+
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-2;
 }
 
 .sem-disponiveis {
-  color: variables.$text-secondary;
-  font-size: variables.$font-size-xs;
-  line-height: 1.4;
+  color:
+    variables.$text-secondary;
+
+  font-size:
+    variables.$font-size-xs;
+
+  line-height:
+    1.4;
 }
 
+
+/* =====================================
+   PRÉ-VISUALIZAÇÃO
+   ===================================== */
+
 .preview-section {
-  padding: variables.$space-5;
+  padding:
+    variables.$space-5;
 
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-4;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-large;
-  background: variables.$surface-secondary;
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-4;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface-secondary;
 }
 
 .preview-header {
   display: flex;
-  align-items: flex-start;
-  gap: variables.$space-3;
+
+  align-items:
+    flex-start;
+
+  gap:
+    variables.$space-3;
+
 
   .material-icons {
-    color: variables.$primary;
     flex-shrink: 0;
+
+    color:
+      variables.$primary;
   }
+
 
   div {
     display: flex;
-    flex-direction: column;
-    gap: variables.$space-1;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-1;
   }
+
 
   h2 {
     margin: 0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-lg;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-lg;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
+
 
   p {
     margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.5;
   }
 }
 
 .preview-lista {
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-3;
+
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-3;
 }
 
 .preview-item {
-  padding: variables.$space-4;
+  padding:
+    variables.$space-4;
 
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-2;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-medium;
-  background: variables.$surface;
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-2;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-medium;
+
+  background:
+    variables.$surface;
+
 
   strong {
-    color: variables.$primary;
-    font-size: variables.$font-size-sm;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$primary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
 }
 
 .preview-integrantes {
   display: flex;
-  flex-wrap: wrap;
-  gap: variables.$space-2;
+
+  flex-wrap:
+    wrap;
+
+  gap:
+    variables.$space-2;
+
 
   span {
     padding:
       variables.$space-2
       variables.$space-3;
 
-    border-radius: variables.$radius-pill;
-    background: variables.$primary-soft;
+    border-radius:
+      variables.$radius-pill;
 
-    color: variables.$primary-dark;
-    font-size: variables.$font-size-sm;
-    font-weight: variables.$font-weight-medium;
+    background:
+      variables.$primary-soft;
+
+    color:
+      variables.$primary-dark;
+
+    font-size:
+      variables.$font-size-sm;
+
+    font-weight:
+      variables.$font-weight-medium;
   }
 }
+
+
+/* =====================================
+   AÇÕES
+   ===================================== */
 
 .escala-actions {
   display: flex;
-  justify-content: flex-end;
 
-  padding-top: variables.$space-2;
+  justify-content:
+    flex-end;
+
+  padding-top:
+    variables.$space-2;
 }
+
+
+/* =====================================
+   RESPONSIVO
+   ===================================== */
 
 @media (max-width: 800px) {
-  .funcoes-grid {
-    grid-template-columns: 1fr;
+
+  .filtros-escala {
+    grid-template-columns:
+      1fr;
   }
+
+
+  .funcoes-grid {
+    grid-template-columns:
+      1fr;
+  }
+
 }
 
+
 @media (max-width: 600px) {
+
   .criar-escala-page {
-    padding: variables.$space-4;
+    padding:
+      variables.$space-4;
   }
+
 
   .criar-escala-container {
-    gap: variables.$space-5;
+    gap:
+      variables.$space-5;
   }
+
 
   .criar-escala-header {
+
     h1 {
-      font-size: variables.$font-size-xl;
+      font-size:
+        variables.$font-size-xl;
     }
+
   }
+
 
   .criar-escala-card {
-    padding: variables.$space-4;
+    padding:
+      variables.$space-4;
   }
+
 
   .preview-section {
-    padding: variables.$space-4;
+    padding:
+      variables.$space-4;
   }
 
+
   .escala-actions {
+
     app-portal-button {
-      width: 100%;
+      width:
+        100%;
     }
+
   }
+
 }

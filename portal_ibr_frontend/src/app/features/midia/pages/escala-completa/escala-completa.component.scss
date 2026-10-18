@@ -6,161 +6,324 @@
 
 .escala-completa-page {
   min-height: 100vh;
-  padding: variables.$space-6;
 
-  background: variables.$background;
+  padding:
+    variables.$space-6;
+
+  background:
+    variables.$background;
 }
 
 .escala-completa-container {
   width: 100%;
   max-width: 1200px;
-  margin: 0 auto;
+
+  margin:
+    0 auto;
 
   display: flex;
   flex-direction: column;
-  gap: variables.$space-6;
+
+  gap:
+    variables.$space-6;
 }
+
+
+/* =====================================
+   CABEÇALHO
+   ===================================== */
 
 .escala-completa-header {
   display: flex;
-  flex-direction: column;
-  gap: variables.$space-2;
+
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-2;
+
 
   span {
-    color: variables.$primary;
-    font-size: variables.$font-size-sm;
-    font-weight: variables.$font-weight-semibold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color:
+      variables.$primary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    font-weight:
+      variables.$font-weight-semibold;
+
+    letter-spacing:
+      0.08em;
+
+    text-transform:
+      uppercase;
   }
+
 
   h1 {
-    margin: 0;
+    margin:
+      0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-xxl;
-    font-weight: variables.$font-weight-bold;
-    line-height: 1.2;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-xxl;
+
+    font-weight:
+      variables.$font-weight-bold;
+
+    line-height:
+      1.2;
   }
 
-  p {
-    margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-md;
-    line-height: 1.5;
+  p {
+    margin:
+      0;
+
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-md;
+
+    line-height:
+      1.5;
   }
 }
 
+
+/* =====================================
+   FILTROS
+   ===================================== */
+
 .escala-completa-filtros {
-  padding: variables.$space-5;
+  padding:
+    variables.$space-5;
 
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: variables.$space-4;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-large;
-  background: variables.$surface;
-  box-shadow: variables.$shadow-small;
+  align-items:
+    flex-end;
+
+  justify-content:
+    space-between;
+
+  gap:
+    variables.$space-4;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface;
+
+  box-shadow:
+    variables.$shadow-small;
 }
 
 .escala-completa-mes {
   width: 100%;
-  max-width: 320px;
+
+  max-width:
+    320px;
 }
 
 .escala-completa-acoes {
-  flex-shrink: 0;
+  flex-shrink:
+    0;
 }
+
+
+/* =====================================
+   MÊS SELECIONADO
+   ===================================== */
 
 .mes-selecionado-header {
   padding:
     variables.$space-4
     variables.$space-5;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-large;
-  background: variables.$surface-secondary;
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface-secondary;
+
 
   > div {
     display: flex;
-    align-items: flex-start;
-    gap: variables.$space-3;
+
+    align-items:
+      flex-start;
+
+    gap:
+      variables.$space-3;
   }
 
+
   .material-icons {
-    color: variables.$primary;
-    flex-shrink: 0;
+    color:
+      variables.$primary;
+
+    flex-shrink:
+      0;
   }
+
 
   div div {
+    min-width:
+      0;
+
     display: flex;
-    flex-direction: column;
-    gap: variables.$space-1;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-1;
   }
+
 
   h2 {
-    margin: 0;
+    margin:
+      0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-lg;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-lg;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
 
-  p {
-    margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
+  p {
+    margin:
+      0;
+
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
   }
 }
 
+
+/* =====================================
+   ESTADO VAZIO
+   ===================================== */
+
 .escala-completa-vazia {
-  padding: variables.$space-5;
+  padding:
+    variables.$space-5;
 
   display: flex;
-  align-items: flex-start;
-  gap: variables.$space-3;
 
-  border: 1px solid variables.$border;
-  border-radius: variables.$radius-large;
-  background: variables.$surface;
+  align-items:
+    flex-start;
+
+  gap:
+    variables.$space-3;
+
+  border:
+    1px solid
+    variables.$border;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface;
+
 
   .material-icons {
-    color: variables.$text-secondary;
-    flex-shrink: 0;
+    color:
+      variables.$text-secondary;
+
+    flex-shrink:
+      0;
   }
+
 
   > div {
     display: flex;
-    flex-direction: column;
-    gap: variables.$space-1;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-1;
   }
+
 
   strong {
-    color: variables.$text-primary;
-    font-size: variables.$font-size-md;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-md;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
 
-  p {
-    margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
-    line-height: 1.5;
+  p {
+    margin:
+      0;
+
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.5;
   }
 }
 
-.tabela-escala-card {
-  overflow: hidden;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-large;
-  background: variables.$surface;
-  box-shadow: variables.$shadow-small;
+/* =====================================
+   CARD DA TABELA
+   ===================================== */
+
+.tabela-escala-card {
+  width:
+    100%;
+
+  min-width:
+    0;
+
+  overflow:
+    hidden;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface;
+
+  box-shadow:
+    variables.$shadow-small;
 }
 
 .tabela-escala-header {
@@ -168,133 +331,341 @@
     variables.$space-4
     variables.$space-5;
 
-  border-bottom: 1px solid variables.$border-light;
-  background: variables.$surface-secondary;
+  border-bottom:
+    1px solid
+    variables.$border-light;
+
+  background:
+    variables.$surface-secondary;
+
 
   > div {
     display: flex;
-    align-items: flex-start;
-    gap: variables.$space-3;
+
+    align-items:
+      flex-start;
+
+    gap:
+      variables.$space-3;
   }
+
 
   .material-icons {
-    color: variables.$primary;
-    flex-shrink: 0;
+    color:
+      variables.$primary;
+
+    flex-shrink:
+      0;
   }
+
 
   div div {
+    min-width:
+      0;
+
     display: flex;
-    flex-direction: column;
-    gap: variables.$space-1;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-1;
   }
+
 
   h2 {
-    margin: 0;
+    margin:
+      0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-lg;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-lg;
+
+    font-weight:
+      variables.$font-weight-semibold;
   }
+
 
   p {
-    margin: 0;
+    margin:
+      0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.5;
   }
 }
 
-.tabela-escala-wrapper {
-  width: 100%;
 
-  overflow-x: auto;
+/* =====================================
+   DICA DE ROLAGEM
+   ===================================== */
+
+.tabela-scroll-dica {
+  display:
+    none;
+
+  padding:
+    variables.$space-2
+    variables.$space-4;
+
+  align-items:
+    center;
+
+  gap:
+    variables.$space-2;
+
+  border-bottom:
+    1px solid
+    variables.$border-light;
+
+  background:
+    variables.$primary-soft;
+
+  color:
+    variables.$primary;
+
+  font-size:
+    variables.$font-size-xs;
+
+  font-weight:
+    variables.$font-weight-medium;
+
+
+  .material-icons {
+    flex-shrink:
+      0;
+
+    font-size:
+      18px;
+  }
 }
 
-.tabela-escala {
-  width: 100%;
-  min-width: 760px;
 
-  border-collapse: collapse;
+/* =====================================
+   WRAPPER / ROLAGEM HORIZONTAL
+   ===================================== */
+
+.tabela-escala-wrapper {
+  width:
+    100%;
+
+  max-width:
+    100%;
+
+  overflow-x:
+    auto;
+
+  overflow-y:
+    hidden;
+
+  -webkit-overflow-scrolling:
+    touch;
+
+  scrollbar-width:
+    thin;
+}
+
+
+.tabela-escala-wrapper::-webkit-scrollbar {
+  height:
+    8px;
+}
+
+
+.tabela-escala-wrapper::-webkit-scrollbar-track {
+  background:
+    variables.$surface-secondary;
+}
+
+
+.tabela-escala-wrapper::-webkit-scrollbar-thumb {
+  background:
+    variables.$border;
+
+  border-radius:
+    variables.$radius-pill;
+}
+
+
+/* =====================================
+   TABELA
+   ===================================== */
+
+.tabela-escala {
+  width:
+    max-content;
+
+  min-width:
+    100%;
+
+  border-collapse:
+    collapse;
+
 
   th,
   td {
+    min-width:
+      110px;
+
     padding:
       variables.$space-3
       variables.$space-4;
 
     border-right:
-      1px solid variables.$border-light;
+      1px solid
+      variables.$border-light;
 
     border-bottom:
-      1px solid variables.$border-light;
+      1px solid
+      variables.$border-light;
 
-    font-size: variables.$font-size-sm;
-    line-height: 1.4;
-    text-align: center;
-    vertical-align: middle;
+    font-size:
+      variables.$font-size-sm;
+
+    line-height:
+      1.4;
+
+    text-align:
+      center;
+
+    vertical-align:
+      middle;
+
+    white-space:
+      normal;
   }
+
 
   thead th {
-    background: variables.$primary;
+    background:
+      variables.$primary;
 
-    color: variables.$text-white;
-    font-weight: variables.$font-weight-semibold;
-    white-space: nowrap;
+    color:
+      variables.$text-white;
+
+    font-weight:
+      variables.$font-weight-semibold;
+
+    white-space:
+      nowrap;
   }
+
 
   tbody td {
-    color: variables.$text-primary;
-    background: variables.$surface;
+    color:
+      variables.$text-primary;
+
+    background:
+      variables.$surface;
   }
+
 
   tbody tr:nth-child(even) td,
   tbody tr:nth-child(even) .coluna-integrante {
-    background: variables.$surface-secondary;
+    background:
+      variables.$surface-secondary;
   }
+
 
   tbody tr:hover td,
   tbody tr:hover .coluna-integrante {
-    background: variables.$primary-soft;
+    background:
+      variables.$primary-soft;
   }
+
 
   th:last-child,
   td:last-child {
-    border-right: 0;
+    border-right:
+      0;
   }
+
 
   tbody tr:last-child {
 
     th,
     td {
-      border-bottom: 0;
+      border-bottom:
+        0;
     }
 
   }
 }
 
+
+/* =====================================
+   COLUNA FIXA DO INTEGRANTE
+   ===================================== */
+
 .coluna-integrante {
-  min-width: 180px;
-  max-width: 220px;
+  width:
+    180px;
 
-  text-align: left !important;
+  min-width:
+    180px !important;
 
-  position: sticky;
-  left: 0;
-  z-index: 2;
+  max-width:
+    180px;
+
+  position:
+    sticky;
+
+  left:
+    0;
+
+  z-index:
+    2;
+
+  text-align:
+    left !important;
+
+  white-space:
+    normal !important;
+
+  overflow-wrap:
+    break-word;
+
+  word-break:
+    normal;
 }
+
 
 thead .coluna-integrante {
-  z-index: 3;
+  z-index:
+    4;
 
-  background: variables.$primary;
+  background:
+    variables.$primary;
 }
+
 
 tbody .coluna-integrante {
-  color: variables.$text-primary;
-  font-weight: variables.$font-weight-semibold;
-  background: variables.$surface;
+  color:
+    variables.$text-primary;
+
+  font-weight:
+    variables.$font-weight-semibold;
+
+  background:
+    variables.$surface;
+
+  box-shadow:
+    2px 0 4px
+    rgba(0, 0, 0, 0.04);
 }
+
+
+/* =====================================
+   LEGENDA
+   ===================================== */
 
 .tabela-legenda {
   padding:
@@ -302,77 +673,147 @@ tbody .coluna-integrante {
     variables.$space-5;
 
   display: flex;
-  align-items: flex-start;
-  gap: variables.$space-2;
+
+  align-items:
+    flex-start;
+
+  gap:
+    variables.$space-2;
 
   border-top:
-    1px solid variables.$border-light;
+    1px solid
+    variables.$border-light;
 
   background:
     variables.$surface-secondary;
 
+
   .material-icons {
-    color: variables.$text-secondary;
-    font-size: 18px;
-    flex-shrink: 0;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      18px;
+
+    flex-shrink:
+      0;
   }
+
 
   p {
-    margin: 0;
+    margin:
+      0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-xs;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-xs;
+
+    line-height:
+      1.5;
   }
 }
+
+
+/* =====================================
+   TABLET
+   ===================================== */
 
 @media (max-width: 700px) {
 
   .escala-completa-filtros {
-    align-items: stretch;
-    flex-direction: column;
+    align-items:
+      stretch;
+
+    flex-direction:
+      column;
   }
+
 
   .escala-completa-mes {
-    max-width: none;
+    max-width:
+      none;
   }
 
+
   .escala-completa-acoes {
-    width: 100%;
+    width:
+      100%;
+
 
     app-portal-button {
-      width: 100%;
+      width:
+        100%;
     }
   }
 
+
+  .tabela-scroll-dica {
+    display:
+      flex;
+  }
+
+
   .coluna-integrante {
-    min-width: 150px;
+    width:
+      125px;
+
+    min-width:
+      125px !important;
+
+    max-width:
+      125px;
+  }
+
+
+  .tabela-escala {
+
+    th,
+    td {
+      min-width:
+        100px;
+    }
+
   }
 
 }
 
+
+/* =====================================
+   CELULAR
+   ===================================== */
+
 @media (max-width: 600px) {
 
   .escala-completa-page {
-    padding: variables.$space-4;
+    padding:
+      variables.$space-4;
   }
 
+
   .escala-completa-container {
-    gap: variables.$space-5;
+    gap:
+      variables.$space-5;
   }
+
 
   .escala-completa-header {
 
     h1 {
-      font-size: variables.$font-size-xl;
+      font-size:
+        variables.$font-size-xl;
     }
 
   }
 
+
   .escala-completa-filtros,
   .mes-selecionado-header {
-    padding: variables.$space-4;
+    padding:
+      variables.$space-4;
   }
+
 
   .tabela-escala-header,
   .tabela-legenda {
@@ -381,16 +822,72 @@ tbody .coluna-integrante {
       variables.$space-4;
   }
 
+
   .tabela-escala {
 
     th,
     td {
+      min-width:
+        95px;
+
       padding:
         variables.$space-2
         variables.$space-3;
 
       font-size:
         variables.$font-size-xs;
+    }
+
+  }
+
+
+  .coluna-integrante {
+    width:
+      105px;
+
+    min-width:
+      105px !important;
+
+    max-width:
+      105px;
+
+    padding-left:
+      variables.$space-2 !important;
+
+    padding-right:
+      variables.$space-2 !important;
+
+    font-size:
+      variables.$font-size-xs !important;
+  }
+
+}
+
+
+/* =====================================
+   CELULAR PEQUENO
+   ===================================== */
+
+@media (max-width: 420px) {
+
+  .coluna-integrante {
+    width:
+      96px;
+
+    min-width:
+      96px !important;
+
+    max-width:
+      96px;
+  }
+
+
+  .tabela-escala {
+
+    th,
+    td {
+      min-width:
+        90px;
     }
 
   }

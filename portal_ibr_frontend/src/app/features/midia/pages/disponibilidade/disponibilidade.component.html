@@ -2,7 +2,6 @@
 
   <section class="disponibilidade-container">
 
-
     <div>
 
       <app-portal-button
@@ -48,26 +47,19 @@
       <app-portal-empty-state
         icon="event_busy"
         title="Nenhuma data disponível"
-        message="Não há datas abertas para preenchimento no momento."
+        message="Não há datas atuais ou futuras abertas para preenchimento no momento."
       >
       </app-portal-empty-state>
 
     } @else {
 
-      <section
-        class="disponibilidade-card"
-      >
-
+      <section class="disponibilidade-card">
 
         @if (temDatasEmEdicao) {
 
-          <div
-            class="disponibilidade-aviso"
-          >
+          <div class="disponibilidade-aviso">
 
-            <span
-              class="material-icons"
-            >
+            <span class="material-icons">
               info
             </span>
 
@@ -90,9 +82,7 @@
           "
         >
 
-          <span
-            class="material-icons"
-          >
+          <span class="material-icons">
             block
           </span>
 
@@ -113,10 +103,7 @@
             track item.data_id
           ) {
 
-            <div
-              class="data-bloco"
-            >
-
+            <div class="data-bloco">
 
               @if (
                 !item.salva
@@ -152,7 +139,6 @@
                   "
                 >
 
-
                   <div class="data-info">
 
                     <strong>
@@ -176,9 +162,7 @@
                       item.bloqueadaPorLouvor
                     ) {
 
-                      <span
-                        class="conflito-louvor"
-                      >
+                      <span class="conflito-louvor">
                         Você já está escalado
                         no Louvor nesta data.
                       </span>
@@ -194,9 +178,7 @@
                       item.bloqueadaPorLouvor
                     ) {
 
-                      <span
-                        class="material-icons"
-                      >
+                      <span class="material-icons">
                         block
                       </span>
 
@@ -206,9 +188,7 @@
 
                     } @else {
 
-                      <span
-                        class="material-icons"
-                      >
+                      <span class="material-icons">
                         {{
                           item.disponivel
                             ? 'check_circle'
@@ -249,7 +229,6 @@
                   "
                 >
 
-
                   <div class="data-info">
 
                     <strong>
@@ -273,9 +252,7 @@
                       item.bloqueadaPorLouvor
                     ) {
 
-                      <span
-                        class="conflito-louvor"
-                      >
+                      <span class="conflito-louvor">
                         Você já está escalado
                         no Louvor nesta data.
                       </span>
@@ -291,9 +268,7 @@
                       item.bloqueadaPorLouvor
                     ) {
 
-                      <span
-                        class="material-icons"
-                      >
+                      <span class="material-icons">
                         block
                       </span>
 
@@ -303,9 +278,7 @@
 
                     } @else {
 
-                      <span
-                        class="material-icons"
-                      >
+                      <span class="material-icons">
                         {{
                           item.disponivel
                             ? 'check_circle'
@@ -351,9 +324,7 @@
                   "
                 >
 
-                  <span
-                    class="material-icons"
-                  >
+                  <span class="material-icons">
                     edit
                   </span>
 
@@ -368,13 +339,9 @@
                 item.escala_criada
               ) {
 
-                <div
-                  class="escala-criada-aviso"
-                >
+                <div class="escala-criada-aviso">
 
-                  <span
-                    class="material-icons"
-                  >
+                  <span class="material-icons">
                     lock
                   </span>
 
@@ -397,9 +364,7 @@
 
         @if (temDatasEmEdicao) {
 
-          <div
-            class="disponibilidade-actions"
-          >
+          <div class="disponibilidade-actions">
 
             <app-portal-button
               icon="save"

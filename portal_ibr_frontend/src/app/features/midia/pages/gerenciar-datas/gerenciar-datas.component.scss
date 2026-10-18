@@ -6,18 +6,26 @@
 
 .datas-page {
   min-height: 100vh;
-  padding: variables.$space-6;
-  background: variables.$background;
+
+  padding:
+    variables.$space-6;
+
+  background:
+    variables.$background;
 }
 
 .datas-container {
   width: 100%;
   max-width: 1200px;
-  margin: 0 auto;
+
+  margin:
+    0 auto;
 
   display: flex;
   flex-direction: column;
-  gap: variables.$space-6;
+
+  gap:
+    variables.$space-6;
 }
 
 
@@ -28,44 +36,192 @@
 .datas-header {
   display: flex;
   flex-direction: column;
-  gap: variables.$space-5;
+
+  gap:
+    variables.$space-5;
 }
 
 .datas-header__content {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: variables.$space-5;
+
+  align-items:
+    flex-end;
+
+  justify-content:
+    space-between;
+
+  gap:
+    variables.$space-5;
+
 
   > div {
+    min-width: 0;
+
     display: flex;
-    flex-direction: column;
-    gap: variables.$space-2;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-2;
   }
 
+
   span {
-    color: variables.$primary;
-    font-size: variables.$font-size-sm;
-    font-weight: variables.$font-weight-semibold;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    color:
+      variables.$primary;
+
+    font-size:
+      variables.$font-size-sm;
+
+    font-weight:
+      variables.$font-weight-semibold;
+
+    letter-spacing:
+      0.08em;
+
+    text-transform:
+      uppercase;
   }
+
 
   h1 {
     margin: 0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-xxl;
-    font-weight: variables.$font-weight-bold;
-    line-height: 1.2;
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-xxl;
+
+    font-weight:
+      variables.$font-weight-bold;
+
+    line-height:
+      1.2;
   }
+
 
   p {
     margin: 0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-md;
-    line-height: 1.5;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-md;
+
+    line-height:
+      1.5;
+  }
+}
+
+
+/* =====================================
+   FILTRO DE MÊS
+   ===================================== */
+
+.datas-filtros {
+  padding:
+    variables.$space-5;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface;
+
+  box-shadow:
+    variables.$shadow-small;
+}
+
+.datas-filtros__mes {
+  width: 100%;
+
+  max-width:
+    360px;
+}
+
+
+/* =====================================
+   CABEÇALHO DO MÊS
+   ===================================== */
+
+.mes-selecionado {
+  padding:
+    variables.$space-4
+    variables.$space-5;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface-secondary;
+
+
+  > div {
+    display: flex;
+
+    align-items:
+      flex-start;
+
+    gap:
+      variables.$space-3;
+  }
+
+
+  > div >
+  .material-icons {
+    flex-shrink: 0;
+
+    color:
+      variables.$primary;
+  }
+
+
+  > div > div {
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction:
+      column;
+
+    gap:
+      variables.$space-1;
+  }
+
+
+  h2 {
+    margin: 0;
+
+    color:
+      variables.$text-primary;
+
+    font-size:
+      variables.$font-size-lg;
+
+    font-weight:
+      variables.$font-weight-semibold;
+  }
+
+
+  p {
+    margin: 0;
+
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
   }
 }
 
@@ -75,9 +231,19 @@
    ===================================== */
 
 .datas-list {
-  display: flex;
-  flex-direction: column;
-  gap: variables.$space-4;
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap:
+    variables.$space-4;
+
+  align-items:
+    stretch;
 }
 
 
@@ -86,43 +252,63 @@
    ===================================== */
 
 .data-card {
-  padding: variables.$space-5;
+  min-width: 0;
+
+  padding:
+    variables.$space-5;
 
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: variables.$space-5;
 
-  border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-large;
+  flex-direction:
+    column;
 
-  background: variables.$surface;
+  justify-content:
+    space-between;
 
-  box-shadow: variables.$shadow-small;
+  gap:
+    variables.$space-5;
+
+  border:
+    1px solid
+    variables.$border-light;
+
+  border-radius:
+    variables.$radius-large;
+
+  background:
+    variables.$surface;
+
+  box-shadow:
+    variables.$shadow-small;
 
   transition:
     transform variables.$transition,
     box-shadow variables.$transition,
     border-color variables.$transition;
 
+
   &:hover {
-    transform: translateY(-2px);
+    transform:
+      translateY(-2px);
 
-    border-color: variables.$border;
+    border-color:
+      variables.$border;
 
-    box-shadow: variables.$shadow-medium;
+    box-shadow:
+      variables.$shadow-medium;
   }
 }
 
 .data-card__content {
-  flex: 1;
+  min-width: 0;
 
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: variables.$space-5;
 
-  min-width: 0;
+  flex-direction:
+    column;
+
+  gap:
+    variables.$space-4;
 }
 
 
@@ -131,25 +317,40 @@
    ===================================== */
 
 .data-card__date {
-  display: flex;
-  align-items: center;
-  gap: variables.$space-4;
-
   min-width: 0;
 
-  > div:last-child {
-    min-width: 0;
-  }
+  display: flex;
+
+  align-items:
+    center;
+
+  gap:
+    variables.$space-4;
+}
+
+.data-card__info {
+  min-width: 0;
+
 
   h2 {
     margin: 0;
 
-    color: variables.$text-primary;
-    font-size: variables.$font-size-lg;
-    font-weight: variables.$font-weight-semibold;
+    color:
+      variables.$text-primary;
 
-    overflow-wrap: anywhere;
+    font-size:
+      variables.$font-size-lg;
+
+    font-weight:
+      variables.$font-weight-semibold;
+
+    line-height:
+      1.3;
+
+    overflow-wrap:
+      anywhere;
   }
+
 
   p {
     margin:
@@ -157,32 +358,87 @@
       0
       0;
 
-    color: variables.$text-secondary;
-    font-size: variables.$font-size-sm;
+    color:
+      variables.$text-secondary;
+
+    font-size:
+      variables.$font-size-sm;
   }
 }
 
+
+/* =====================================
+   QUADRADO DA DATA
+   ===================================== */
+
 .data-card__icon {
-  width: 68px;
-  min-width: 68px;
-  height: 68px;
+  width:
+    82px;
+
+  min-width:
+    82px;
+
+  height:
+    82px;
+
+  box-sizing:
+    border-box;
+
+  padding:
+    6px;
 
   display: flex;
-  align-items: center;
-  justify-content: center;
 
-  padding: variables.$space-2;
+  align-items:
+    center;
 
-  border-radius: variables.$radius-medium;
+  justify-content:
+    center;
 
-  background: variables.$primary-soft;
+  flex-shrink:
+    0;
 
-  color: variables.$primary;
+  overflow:
+    hidden;
+
+  border-radius:
+    variables.$radius-medium;
+
+  background:
+    variables.$primary-soft;
+
+  color:
+    variables.$primary;
+
 
   span {
-    font-size: variables.$font-size-sm;
-    font-weight: variables.$font-weight-bold;
-    text-align: center;
+    width: 100%;
+
+    display: block;
+
+    color:
+      variables.$primary;
+
+    font-size:
+      variables.$font-size-xs;
+
+    font-weight:
+      variables.$font-weight-bold;
+
+    line-height:
+      1.2;
+
+    text-align:
+      center;
+
+    white-space:
+      nowrap;
+
+    letter-spacing:
+      -0.02em;
+
+    text-transform:
+      none;
   }
 }
 
@@ -192,33 +448,50 @@
    ===================================== */
 
 .data-card__status {
-  flex-shrink: 0;
+  display: flex;
+
+  align-items:
+    center;
 }
 
 .data-card__badge {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
+
+  align-items:
+    center;
+
+  justify-content:
+    center;
 
   padding:
     variables.$space-2
     variables.$space-3;
 
-  border-radius: variables.$radius-pill;
+  border-radius:
+    variables.$radius-pill;
 
-  background: variables.$surface-secondary;
+  background:
+    variables.$surface-secondary;
 
-  color: variables.$text-secondary;
+  color:
+    variables.$text-secondary;
 
-  font-size: variables.$font-size-xs;
-  font-weight: variables.$font-weight-semibold;
+  font-size:
+    variables.$font-size-xs;
 
-  white-space: nowrap;
+  font-weight:
+    variables.$font-weight-semibold;
+
+  white-space:
+    nowrap;
 }
 
 .data-card__badge--success {
-  background: variables.$success-soft;
-  color: variables.$success;
+  background:
+    variables.$success-soft;
+
+  color:
+    variables.$success;
 }
 
 
@@ -227,27 +500,117 @@
    ===================================== */
 
 .data-card__actions {
-  flex-shrink: 0;
+  width: 100%;
 
-  display: flex;
-  align-items: center;
-  gap: variables.$space-2;
+  padding-top:
+    variables.$space-4;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap:
+    variables.$space-2;
+
+  border-top:
+    1px solid
+    variables.$border-light;
+
+
+  app-portal-button {
+    width: 100%;
+  }
 }
 
 
 /* =====================================
-   RESPONSIVO
+   TABLET
    ===================================== */
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
 
-  .data-card {
-    align-items: stretch;
-    flex-direction: column;
+  .datas-list {
+    grid-template-columns:
+      1fr;
   }
 
+
+  .data-card {
+    flex-direction:
+      row;
+
+    align-items:
+      center;
+  }
+
+
+  .data-card__content {
+    flex: 1;
+  }
+
+
   .data-card__actions {
-    justify-content: flex-end;
+    width:
+      auto;
+
+    min-width:
+      230px;
+
+    padding-top:
+      0;
+
+    padding-left:
+      variables.$space-4;
+
+    border-top:
+      0;
+
+    border-left:
+      1px solid
+      variables.$border-light;
+  }
+
+}
+
+
+/* =====================================
+   CELULAR
+   ===================================== */
+
+@media (max-width: 700px) {
+
+  .data-card {
+    align-items:
+      stretch;
+
+    flex-direction:
+      column;
+  }
+
+
+  .data-card__actions {
+    width:
+      100%;
+
+    min-width:
+      0;
+
+    padding-top:
+      variables.$space-4;
+
+    padding-left:
+      0;
+
+    border-left:
+      0;
+
+    border-top:
+      1px solid
+      variables.$border-light;
   }
 
 }
@@ -256,71 +619,134 @@
 @media (max-width: 650px) {
 
   .datas-page {
-    padding: variables.$space-4;
+    padding:
+      variables.$space-4;
   }
+
+
+  .datas-container {
+    gap:
+      variables.$space-5;
+  }
+
 
   .datas-header__content {
-    align-items: stretch;
-    flex-direction: column;
+    align-items:
+      stretch;
+
+    flex-direction:
+      column;
+
 
     app-portal-button {
-      align-self: flex-start;
+      width:
+        100%;
     }
+
 
     h1 {
-      font-size: variables.$font-size-xl;
+      font-size:
+        variables.$font-size-xl;
     }
   }
 
+
+  .datas-filtros {
+    padding:
+      variables.$space-4;
+  }
+
+
+  .datas-filtros__mes {
+    max-width:
+      none;
+  }
+
+
+  .mes-selecionado {
+    padding:
+      variables.$space-4;
+  }
+
+
   .data-card {
-    padding: variables.$space-4;
+    padding:
+      variables.$space-4;
   }
 
-  .data-card__content {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 
-  .data-card__status {
-    padding-left:
-      calc(
-        68px + #{variables.$space-4}
-      );
-  }
+  .data-card__icon {
+    width:
+      76px;
 
-  .data-card__actions {
-    width: 100%;
+    min-width:
+      76px;
 
-    display: grid;
-    grid-template-columns:
-      repeat(2, minmax(0, 1fr));
+    height:
+      76px;
 
-    app-portal-button {
-      width: 100%;
+
+    span {
+      font-size:
+        11px;
     }
   }
 
 }
 
 
+/* =====================================
+   CELULAR PEQUENO
+   ===================================== */
+
 @media (max-width: 450px) {
 
   .data-card__date {
-    align-items: flex-start;
+    align-items:
+      center;
+
+    gap:
+      variables.$space-3;
   }
+
 
   .data-card__icon {
-    width: 58px;
-    min-width: 58px;
-    height: 58px;
+    width:
+      72px;
+
+    min-width:
+      72px;
+
+    height:
+      72px;
+
+    padding:
+      4px;
+
+
+    span {
+      font-size:
+        10px;
+
+      letter-spacing:
+        -0.03em;
+    }
   }
 
-  .data-card__status {
-    padding-left: 0;
+
+  .data-card__info {
+
+    h2 {
+      font-size:
+        variables.$font-size-md;
+    }
+
   }
+
 
   .data-card__actions {
-    grid-template-columns: 1fr;
+    grid-template-columns:
+      1fr;
   }
 
 }

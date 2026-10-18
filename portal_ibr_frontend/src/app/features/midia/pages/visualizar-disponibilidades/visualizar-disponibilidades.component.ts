@@ -5,6 +5,10 @@ import {
 } from '@angular/core';
 
 import {
+  FormsModule
+} from '@angular/forms';
+
+import {
   Router
 } from '@angular/router';
 
@@ -15,7 +19,8 @@ import {
 import {
   DisponibilidadeIntegrante,
   DisponibilidadeLimitada,
-  DisponibilidadesService
+  DisponibilidadesService,
+  IntegranteNaoEscalado
 } from '../../../../core/services/disponibilidades.service';
 
 import {
@@ -39,34 +44,62 @@ import {
   PortalEmptyStateComponent
 } from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
 
+import {
+  PortalSelectComponent,
+  PortalSelectOption
+} from '../../../../shared/components/ui/portal-select/portal-select.component';
+
 
 interface ColunaData {
   id: string;
+
   data: string;
+
   descricao: string;
 }
 
 
 interface LinhaDisponibilidade {
   integranteId: string;
+
   nome: string;
 
   disponibilidades: {
-    [dataId: string]: boolean | null;
+    [dataId: string]:
+      boolean | null;
   };
 }
 
 
+interface MesDisponibilidadeOption
+  extends PortalSelectOption {
+
+  id: string;
+
+  nome: string;
+}
+
+
 @Component({
-  selector: 'app-visualizar-disponibilidades',
-  standalone: true,
+  selector:
+    'app-visualizar-disponibilidades',
+
+  standalone:
+    true,
+
   imports: [
+    FormsModule,
     PortalButtonComponent,
     PortalLoadingComponent,
-    PortalEmptyStateComponent
+    PortalEmptyStateComponent,
+    PortalSelectComponent
   ],
-  templateUrl: './visualizar-disponibilidades.component.html',
-  styleUrl: './visualizar-disponibilidades.component.scss'
+
+  templateUrl:
+    './visualizar-disponibilidades.component.html',
+
+  styleUrl:
+    './visualizar-disponibilidades.component.scss'
 })
 export class VisualizarDisponibilidadesComponent
   implements OnInit {
@@ -75,33 +108,76 @@ export class VisualizarDisponibilidadesComponent
     inject(Router);
 
   private readonly disponibilidadesService =
-    inject(DisponibilidadesService);
+    inject(
+      DisponibilidadesService
+    );
 
   private readonly integrantesService =
-    inject(IntegrantesService);
+    inject(
+      IntegrantesService
+    );
 
   private readonly snackbar =
-    inject(PortalSnackbarService);
+    inject(
+      PortalSnackbarService
+    );
 
 
-  carregando = false;
+  carregando =
+    false;
 
-  datas: ColunaData[] = [];
 
-  linhas: LinhaDisponibilidade[] = [];
+  carregandoIndicadores =
+    false;
+
+
+  datas:
+    ColunaData[] = [];
+
+
+  private todasDatas:
+    ColunaData[] = [];
+
+
+  linhas:
+    LinhaDisponibilidade[] = [];
+
+
+  private integrantes:
+    Integrante[] = [];
+
+
+  private disponibilidades:
+    DisponibilidadeIntegrante[] = [];
+
 
   disponibilidadesLimitadas:
     DisponibilidadeLimitada[] = [];
 
 
+  integrantesNaoEscalados:
+    IntegranteNaoEscalado[] = [];
+
+
+  mesesOpcoes:
+    MesDisponibilidadeOption[] = [];
+
+
+  mesSelecionado:
+    MesDisponibilidadeOption | null = null;
+
+
   ngOnInit(): void {
+
     this.carregarDados();
+
   }
 
 
   private carregarDados(): void {
 
-    this.carregando = true;
+    this.carregando =
+      true;
 
 
     forkJoin({
@@ -122,44 +198,62 @@ export class VisualizarDisponibilidadesComponent
         this.disponibilidadesService
           .listar(
             'Midia'
-          ),
-
-      limitadas:
-        this.disponibilidadesService
-          .listarLimitadas(
-            'Midia'
           )
 
     }).subscribe({
 
       next: response => {
 
-        this.datas =
-          response.datas.data.map(
-            data => ({
-              id: data._id,
-              data: data.data,
+        this.todasDatas =
+          response.datas.data
 
-              descricao:
-                data.tipo === 'Outros'
-                  ? data.nome_evento ?? 'Evento'
-                  : data.tipo
-            })
-          );
+            .map(
+              data => ({
+
+                id:
+                  data._id,
+
+                data:
+                  data.data,
+
+                descricao:
+                  data.tipo ===
+                    'Outros'
+                    ? data.nome_evento
+                      ??
+                      'Evento'
+                    : data.tipo
+
+              })
+            )
+
+            .sort(
+              (a, b) =>
+                a.data.localeCompare(
+                  b.data
+                )
+            );
 
 
-        this.disponibilidadesLimitadas =
-          response.limitadas.data;
+        this.integrantes =
+          response.integrantes.data;
 
 
-        this.montarTabela(
-          response.integrantes.data,
-          response.disponibilidades.data
-        );
+        this.disponibilidades =
+          response.disponibilidades.data;
+
+
+        this.montarMesesDisponiveis();
+
+
+        this.aplicarMesSelecionado();
 
 
         this.carregando =
           false;
+
+
+        this.carregarIndicadoresMes();
 
       },
 
@@ -171,7 +265,8 @@ export class VisualizarDisponibilidadesComponent
 
 
         const mensagem =
-          erro?.error?.message ??
+          erro?.error?.message
+          ??
           'Não foi possível carregar as disponibilidades.';
 
 
@@ -186,14 +281,268 @@ export class VisualizarDisponibilidadesComponent
   }
 
 
+  private montarMesesDisponiveis():
+    void {
+
+    const mesAtual =
+      this.obterMesAtual();
+
+
+    const meses =
+      new Set<string>();
+
+
+    this.todasDatas.forEach(
+      data => {
+
+        const mes =
+          data.data.substring(
+            0,
+            7
+          );
+
+
+        if (
+          mes >= mesAtual
+        ) {
+
+          meses.add(
+            mes
+          );
+
+        }
+
+      }
+    );
+
+
+    this.mesesOpcoes =
+      Array.from(
+        meses
+      )
+
+        .sort()
+
+        .map(
+          mes => ({
+
+            id:
+              mes,
+
+            nome:
+              this.formatarMes(
+                mes
+              )
+
+          })
+        );
+
+
+    if (
+      this.mesesOpcoes.length === 0
+    ) {
+
+      this.mesSelecionado =
+        null;
+
+      return;
+
+    }
+
+
+    const mesSelecionadoAnterior =
+      this.mesSelecionado?.id;
+
+
+    if (
+      mesSelecionadoAnterior
+    ) {
+
+      const opcaoExistente =
+        this.mesesOpcoes.find(
+          item =>
+            item.id ===
+            mesSelecionadoAnterior
+        );
+
+
+      if (
+        opcaoExistente
+      ) {
+
+        this.mesSelecionado =
+          opcaoExistente;
+
+        return;
+
+      }
+
+    }
+
+
+    this.mesSelecionado =
+      this.mesesOpcoes.find(
+        item =>
+          item.id ===
+          mesAtual
+      )
+      ??
+      this.mesesOpcoes[0];
+
+  }
+
+
+  selecionarMes(): void {
+
+    this.aplicarMesSelecionado();
+
+
+    this.carregarIndicadoresMes();
+
+  }
+
+
+  private aplicarMesSelecionado():
+    void {
+
+    if (
+      !this.mesSelecionado
+    ) {
+
+      this.datas =
+        [];
+
+      this.linhas =
+        [];
+
+      return;
+
+    }
+
+
+    this.datas =
+      this.todasDatas
+
+        .filter(
+          data =>
+            data.data.startsWith(
+              this.mesSelecionado!.id
+            )
+        )
+
+        .sort(
+          (a, b) =>
+            a.data.localeCompare(
+              b.data
+            )
+        );
+
+
+    this.montarTabela(
+      this.integrantes,
+      this.disponibilidades
+    );
+
+  }
+
+
+  private carregarIndicadoresMes():
+    void {
+
+    if (
+      !this.mesSelecionado
+    ) {
+
+      this.disponibilidadesLimitadas =
+        [];
+
+      this.integrantesNaoEscalados =
+        [];
+
+      return;
+
+    }
+
+
+    this.carregandoIndicadores =
+      true;
+
+
+    forkJoin({
+
+      limitadas:
+        this.disponibilidadesService
+          .listarLimitadas(
+            'Midia',
+            this.mesSelecionado.id
+          ),
+
+      naoEscalados:
+        this.disponibilidadesService
+          .listarNaoEscaladosMes(
+            'Midia',
+            this.mesSelecionado.id
+          )
+
+    }).subscribe({
+
+      next: response => {
+
+        this.disponibilidadesLimitadas =
+          response.limitadas.data;
+
+
+        this.integrantesNaoEscalados =
+          response.naoEscalados.data;
+
+
+        this.carregandoIndicadores =
+          false;
+
+      },
+
+
+      error: erro => {
+
+        this.carregandoIndicadores =
+          false;
+
+
+        this.disponibilidadesLimitadas =
+          [];
+
+        this.integrantesNaoEscalados =
+          [];
+
+
+        const mensagem =
+          erro?.error?.message
+          ??
+          'Não foi possível carregar os indicadores do mês.';
+
+
+        this.snackbar.error(
+          mensagem
+        );
+
+      }
+
+    });
+
+  }
+
+
   private montarTabela(
-    integrantes: Integrante[],
+    integrantes:
+      Integrante[],
+
     disponibilidades:
       DisponibilidadeIntegrante[]
   ): void {
 
     this.linhas =
       integrantes
+
         .map(
           integrante => {
 
@@ -251,6 +600,7 @@ export class VisualizarDisponibilidadesComponent
 
           }
         )
+
         .sort(
           (a, b) =>
             a.nome.localeCompare(
@@ -263,14 +613,89 @@ export class VisualizarDisponibilidadesComponent
 
 
   obterDisponibilidade(
-    linha: LinhaDisponibilidade,
-    dataId: string
+    linha:
+      LinhaDisponibilidade,
+
+    dataId:
+      string
   ): boolean | null {
 
     return (
       linha.disponibilidades[
         dataId
-      ] ?? null
+      ]
+      ??
+      null
+    );
+
+  }
+
+
+  private obterMesAtual():
+    string {
+
+    const hoje =
+      new Date();
+
+
+    const ano =
+      hoje.getFullYear();
+
+
+    const mes =
+      String(
+        hoje.getMonth() + 1
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    return (
+      `${ano}-${mes}`
+    );
+
+  }
+
+
+  formatarMes(
+    chaveMes: string
+  ): string {
+
+    const [
+      ano,
+      mes
+    ] =
+      chaveMes.split(
+        '-'
+      );
+
+
+    const meses = [
+      'Janeiro',
+      'Fevereiro',
+      'Março',
+      'Abril',
+      'Maio',
+      'Junho',
+      'Julho',
+      'Agosto',
+      'Setembro',
+      'Outubro',
+      'Novembro',
+      'Dezembro'
+    ];
+
+
+    const indiceMes =
+      Number(
+        mes
+      ) - 1;
+
+
+    return (
+      `${meses[indiceMes]} de ${ano}`
     );
 
   }
@@ -281,14 +706,18 @@ export class VisualizarDisponibilidadesComponent
   ): string {
 
     const [
-      ano,
+      ,
       mes,
       dia
     ] =
-      data.split('-');
+      data.split(
+        '-'
+      );
 
 
-    return `${dia}/${mes}`;
+    return (
+      `${dia}/${mes}`
+    );
 
   }
 

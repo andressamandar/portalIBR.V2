@@ -1,4 +1,5 @@
 <main class="disponibilidades-page">
+
   <section class="disponibilidades-container">
 
     <div>
@@ -6,7 +7,8 @@
       <app-portal-button
         variant="text"
         icon="arrow_back"
-        (buttonClick)="voltar()">
+        (buttonClick)="voltar()"
+      >
         Voltar
       </app-portal-button>
 
@@ -25,7 +27,7 @@
 
       <p>
         Consulte a disponibilidade dos integrantes
-        em cada data aberta.
+        em cada data do mês selecionado.
       </p>
 
     </header>
@@ -34,259 +36,428 @@
     @if (carregando) {
 
       <app-portal-loading
-        message="Carregando disponibilidades...">
+        message="Carregando disponibilidades..."
+      >
       </app-portal-loading>
 
     } @else if (
-      linhas.length === 0 ||
-      datas.length === 0
+      mesesOpcoes.length === 0
     ) {
 
       <app-portal-empty-state
         icon="event_busy"
         title="Nenhuma disponibilidade para exibir"
-        message="Não há integrantes ou datas abertas no momento.">
+        message="Não existem datas ativas no mês atual ou nos próximos meses."
+      >
       </app-portal-empty-state>
 
     } @else {
 
+      <section class="filtro-mes">
+
+        <app-portal-select
+          name="mes"
+          label="Mês"
+          placeholder="Selecione o mês"
+          icon="calendar_month"
+          [options]="mesesOpcoes"
+          optionLabel="nome"
+          optionValue="id"
+          [(ngModel)]="mesSelecionado"
+          (ngModelChange)="selecionarMes()"
+        >
+        </app-portal-select>
+
+      </section>
+
 
       @if (
-        disponibilidadesLimitadas.length > 0
+        mesSelecionado
       ) {
 
-        <section class="alerta-limitadas">
+        <section class="mes-selecionado">
 
-          <div class="alerta-limitadas-header">
+          <span class="material-icons">
+            calendar_month
+          </span>
 
-            <span class="material-icons">
-              warning
-            </span>
+          <div>
 
+            <h2>
+              {{ formatarMes(mesSelecionado.id) }}
+            </h2>
 
-            <div>
-
-              <strong>
-                Disponibilidade limitada
-              </strong>
-
-              <p>
-                Alguns integrantes possuem
-                disponibilidade em poucas datas.
-              </p>
-
-            </div>
-
-          </div>
-
-
-          <div class="limitadas-lista">
-
-            @for (
-              item of disponibilidadesLimitadas;
-              track item.nome
-            ) {
-
-              <div class="limitada-item">
-
-                <strong>
-                  {{ item.nome }}
-                </strong>
-
-
-                @if (
-                  item.datas.length === 0
-                ) {
-
-                  <span>
-                    Nenhuma data disponível
-                  </span>
-
-                } @else {
-
-                  <span>
-                    Disponível em
-                    {{ item.datas.length }}
-                    data(s)
-                  </span>
-
-                }
-
-              </div>
-
-            }
+            <p>
+              {{
+                datas.length
+              }}
+              data(s) cadastrada(s)
+              no mês selecionado.
+            </p>
 
           </div>
 
         </section>
 
-      }
+
+        @if (
+          carregandoIndicadores
+        ) {
+
+          <app-portal-loading
+            message="Atualizando indicadores do mês..."
+          >
+          </app-portal-loading>
+
+        } @else {
+
+          @if (
+            disponibilidadesLimitadas.length > 0
+          ) {
+
+            <section class="alerta-limitadas">
+
+              <div class="alerta-limitadas-header">
+
+                <span class="material-icons">
+                  warning
+                </span>
 
 
-      <section class="tabela-card">
+                <div>
 
-        <div class="tabela-header">
+                  <strong>
+                    Disponibilidade limitada
+                  </strong>
 
-          <div>
+                  <p>
+                    Alguns integrantes possuem
+                    disponibilidade em poucas datas
+                    no mês selecionado.
+                  </p>
 
-            <h2>
-              Disponibilidade por Data
-            </h2>
+                </div>
 
-            <p>
-              Verde = disponível,
-              vermelho = indisponível,
-              cinza = não preencheu.
-            </p>
-
-          </div>
-
-        </div>
+              </div>
 
 
-        <div class="tabela-wrapper">
-
-          <table class="disponibilidades-tabela">
-
-            <thead>
-
-              <tr>
-
-                <th class="coluna-integrante">
-                  Integrante
-                </th>
-
+              <div class="limitadas-lista">
 
                 @for (
-                  data of datas;
-                  track data.id
+                  item of disponibilidadesLimitadas;
+                  track item.nome
                 ) {
 
-                  <th>
+                  <div class="limitada-item">
 
-                    <div class="data-cabecalho">
+                    <strong>
+                      {{ item.nome }}
+                    </strong>
 
-                      <strong>
-                        {{ formatarData(data.data) }}
-                      </strong>
+
+                    @if (
+                      item.datas.length === 0
+                    ) {
 
                       <span>
-                        {{ data.descricao }}
+                        Nenhuma data disponível
                       </span>
 
-                    </div>
+                    } @else {
 
-                  </th>
+                      <span>
+                        Disponível em
+                        {{ item.datas.length }}
+                        data(s)
+                      </span>
+
+                    }
+
+                  </div>
 
                 }
 
-              </tr>
+              </div>
 
-            </thead>
+            </section>
+
+          }
 
 
-            <tbody>
+          @if (
+            integrantesNaoEscalados.length > 0
+          ) {
 
-              @for (
-                linha of linhas;
-                track linha.integranteId
-              ) {
+            <section class="alerta-nao-escalados">
 
-                <tr>
+              <div class="alerta-nao-escalados-header">
 
-                  <td class="coluna-integrante">
+                <span class="material-icons">
+                  person_search
+                </span>
+
+
+                <div>
+
+                  <strong>
+                    Disponíveis e não escalados
+                  </strong>
+
+                  <p>
+                    Estes integrantes informaram
+                    disponibilidade, mas ainda não
+                    estão escalados em nenhuma data
+                    do mês selecionado.
+                  </p>
+
+                </div>
+
+              </div>
+
+
+              <div class="nao-escalados-lista">
+
+                @for (
+                  item of integrantesNaoEscalados;
+                  track item.integrante_id
+                ) {
+
+                  <div class="nao-escalado-item">
 
                     <strong>
-                      {{ linha.nome }}
+                      {{ item.nome }}
                     </strong>
 
-                  </td>
+                    <span>
+                      Disponível em
+                      {{ item.datas.length }}
+                      data(s)
+                    </span>
 
+                  </div>
+
+                }
+
+              </div>
+
+            </section>
+
+          }
+
+        }
+
+
+        @if (
+          linhas.length === 0
+          ||
+          datas.length === 0
+        ) {
+
+          <app-portal-empty-state
+            icon="event_busy"
+            title="Nenhuma disponibilidade para exibir"
+            message="Não há integrantes ou datas para o mês selecionado."
+          >
+          </app-portal-empty-state>
+
+        } @else {
+
+          <section class="tabela-card">
+
+            <div class="tabela-header">
+
+              <div>
+
+                <h2>
+                  Disponibilidade por Data
+                </h2>
+
+                <p>
+                  Verde = disponível,
+                  vermelho = indisponível,
+                  cinza = não preencheu.
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <div class="tabela-scroll-dica">
+
+              <span class="material-icons">
+                swipe
+              </span>
+
+              <span>
+                Deslize para o lado para
+                visualizar todas as datas.
+              </span>
+
+            </div>
+
+
+            <div class="tabela-wrapper">
+
+              <table class="disponibilidades-tabela">
+
+                <thead>
+
+                  <tr>
+
+                    <th class="coluna-integrante">
+                      Integrante
+                    </th>
+
+
+                    @for (
+                      data of datas;
+                      track data.id
+                    ) {
+
+                      <th>
+
+                        <div class="data-cabecalho">
+
+                          <strong>
+                            {{
+                              formatarData(
+                                data.data
+                              )
+                            }}
+                          </strong>
+
+                          <span>
+                            {{ data.descricao }}
+                          </span>
+
+                        </div>
+
+                      </th>
+
+                    }
+
+                  </tr>
+
+                </thead>
+
+
+                <tbody>
 
                   @for (
-                    data of datas;
-                    track data.id
+                    linha of linhas;
+                    track linha.integranteId
                   ) {
 
-                    <td>
+                    <tr>
+
+                      <td class="coluna-integrante">
+
+                        <strong>
+                          {{ linha.nome }}
+                        </strong>
+
+                      </td>
 
 
-                      @if (
-                        obterDisponibilidade(
-                          linha,
-                          data.id
-                        ) === true
+                      @for (
+                        data of datas;
+                        track data.id
                       ) {
 
-                        <div
-                          class="status-disponibilidade disponivel">
+                        <td>
 
-                          <span class="material-icons">
-                            check_circle
-                          </span>
+                          @if (
+                            obterDisponibilidade(
+                              linha,
+                              data.id
+                            ) === true
+                          ) {
 
-                          <span>
-                            Disponível
-                          </span>
+                            <div
+                              class="
+                                status-disponibilidade
+                                disponivel
+                              "
+                            >
 
-                        </div>
+                              <span class="material-icons">
+                                check_circle
+                              </span>
 
+                              <span>
+                                Disponível
+                              </span>
 
-                      } @else if (
-                        obterDisponibilidade(
-                          linha,
-                          data.id
-                        ) === false
-                      ) {
+                            </div>
 
-                        <div
-                          class="status-disponibilidade indisponivel">
+                          } @else if (
+                            obterDisponibilidade(
+                              linha,
+                              data.id
+                            ) === false
+                          ) {
 
-                          <span class="material-icons">
-                            cancel
-                          </span>
+                            <div
+                              class="
+                                status-disponibilidade
+                                indisponivel
+                              "
+                            >
 
-                          <span>
-                            Indisponível
-                          </span>
+                              <span class="material-icons">
+                                cancel
+                              </span>
 
-                        </div>
+                              <span>
+                                Indisponível
+                              </span>
 
+                            </div>
 
-                      } @else {
+                          } @else {
 
-                        <div
-                          class="status-disponibilidade nao-preencheu">
+                            <div
+                              class="
+                                status-disponibilidade
+                                nao-preencheu
+                              "
+                            >
 
-                          <span class="material-icons">
-                            remove_circle_outline
-                          </span>
+                              <span class="material-icons">
+                                remove_circle_outline
+                              </span>
 
-                          <span>
-                            Não preencheu
-                          </span>
+                              <span>
+                                Não preencheu
+                              </span>
 
-                        </div>
+                            </div>
+
+                          }
+
+                        </td>
 
                       }
 
-                    </td>
+                    </tr>
 
                   }
 
-                </tr>
+                </tbody>
 
-              }
+              </table>
 
-            </tbody>
+            </div>
 
-          </table>
+          </section>
 
-        </div>
+        }
 
-      </section>
+      }
 
     }
 
   </section>
+
 </main>

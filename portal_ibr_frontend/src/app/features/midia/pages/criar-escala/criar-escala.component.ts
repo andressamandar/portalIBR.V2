@@ -54,12 +54,27 @@ import {
   PortalLoadingComponent
 } from '../../../../shared/components/ui/portal-loading/portal-loading.component';
 
+import {
+  PortalEmptyStateComponent
+} from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
+
+
+interface MesEscalaOption
+  extends PortalSelectOption {
+
+  id: string;
+
+  nome: string;
+}
+
 
 interface DataEscalaOption
   extends PortalSelectOption {
 
   id: string;
+
   nome: string;
+
   dataEscala: DataEscala;
 }
 
@@ -68,21 +83,29 @@ interface IntegranteFuncaoOption
   extends PortalSelectOption {
 
   id: string;
+
   nome: string;
 }
 
 
 @Component({
   selector: 'app-criar-escala',
+
   standalone: true,
+
   imports: [
     FormsModule,
     PortalButtonComponent,
     PortalSelectComponent,
-    PortalLoadingComponent
+    PortalLoadingComponent,
+    PortalEmptyStateComponent
   ],
-  templateUrl: './criar-escala.component.html',
-  styleUrl: './criar-escala.component.scss'
+
+  templateUrl:
+    './criar-escala.component.html',
+
+  styleUrl:
+    './criar-escala.component.scss'
 })
 export class CriarEscalaComponent
   implements OnInit {
@@ -106,16 +129,29 @@ export class CriarEscalaComponent
     inject(PortalSnackbarService);
 
 
-  carregando = false;
+  carregando =
+    false;
 
-  carregandoData = false;
+  carregandoData =
+    false;
 
-  salvandoEscala = false;
+  salvandoEscala =
+    false;
 
-  camposEscalaAbertos = false;
+  camposEscalaAbertos =
+    false;
 
 
-  datas: DataEscala[] = [];
+  datas:
+    DataEscala[] = [];
+
+
+  mesesOpcoes:
+    MesEscalaOption[] = [];
+
+
+  mesSelecionado:
+    MesEscalaOption | null = null;
 
 
   datasOpcoes:
@@ -146,11 +182,12 @@ export class CriarEscalaComponent
     Escala | null = null;
 
 
-  readonly funcoesEscala: string[] = [
-    'Foto',
-    'Vídeo',
-    'Story'
-  ];
+  readonly funcoesEscala:
+    string[] = [
+      'Foto',
+      'Vídeo',
+      'Story'
+    ];
 
 
   selecoesPorFuncao: {
@@ -166,7 +203,8 @@ export class CriarEscalaComponent
   }
 
 
-  private carregarDadosIniciais(): void {
+  private carregarDadosIniciais():
+    void {
 
     this.carregando =
       true;
@@ -189,30 +227,23 @@ export class CriarEscalaComponent
       next: response => {
 
         this.datas =
-          response.datas.data;
+          response.datas.data
+            .sort(
+              (a, b) =>
+                a.data.localeCompare(
+                  b.data
+                )
+            );
 
 
         this.integrantes =
           response.integrantes.data;
 
 
-        this.datasOpcoes =
-          this.datas.map(
-            data => ({
+        this.montarMesesDisponiveis();
 
-              id:
-                data._id,
 
-              nome:
-                this.montarNomeData(
-                  data
-                ),
-
-              dataEscala:
-                data
-
-            })
-          );
+        this.atualizarDatasOpcoes();
 
 
         this.carregando =
@@ -228,7 +259,8 @@ export class CriarEscalaComponent
 
 
         const mensagem =
-          erro?.error?.message ??
+          erro?.error?.message
+          ??
           'Não foi possível carregar os dados da escala.';
 
 
@@ -239,6 +271,233 @@ export class CriarEscalaComponent
       }
 
     });
+
+  }
+
+
+  private montarMesesDisponiveis():
+    void {
+
+    const hoje =
+      this.obterDataHoje();
+
+
+    const mesAtual =
+      hoje.substring(
+        0,
+        7
+      );
+
+
+    const meses =
+      new Set<string>();
+
+
+    this.datas.forEach(
+      data => {
+
+        /*
+         * Datas anteriores a hoje
+         * não entram mais na criação
+         * de escala.
+         */
+        if (
+          data.data < hoje
+        ) {
+
+          return;
+
+        }
+
+
+        const mes =
+          data.data.substring(
+            0,
+            7
+          );
+
+
+        if (
+          mes >= mesAtual
+        ) {
+
+          meses.add(
+            mes
+          );
+
+        }
+
+      }
+    );
+
+
+    this.mesesOpcoes =
+      Array.from(
+        meses
+      )
+
+        .sort()
+
+        .map(
+          mes => ({
+
+            id:
+              mes,
+
+            nome:
+              this.formatarMes(
+                mes
+              )
+
+          })
+        );
+
+
+    if (
+      this.mesesOpcoes.length === 0
+    ) {
+
+      this.mesSelecionado =
+        null;
+
+      this.datasOpcoes =
+        [];
+
+      return;
+
+    }
+
+
+    const mesAnterior =
+      this.mesSelecionado?.id;
+
+
+    if (
+      mesAnterior
+    ) {
+
+      const mesAindaExiste =
+        this.mesesOpcoes.find(
+          item =>
+            item.id ===
+            mesAnterior
+        );
+
+
+      if (
+        mesAindaExiste
+      ) {
+
+        this.mesSelecionado =
+          mesAindaExiste;
+
+        return;
+
+      }
+
+    }
+
+
+    this.mesSelecionado =
+      this.mesesOpcoes.find(
+        item =>
+          item.id ===
+          mesAtual
+      )
+      ??
+      this.mesesOpcoes[0];
+
+  }
+
+
+  selecionarMes(): void {
+
+    this.dataSelecionada =
+      null;
+
+
+    this.limparSelecaoData();
+
+
+    this.atualizarDatasOpcoes();
+
+  }
+
+
+  private atualizarDatasOpcoes(
+    manterDataId?: string
+  ): void {
+
+    if (
+      !this.mesSelecionado
+    ) {
+
+      this.datasOpcoes =
+        [];
+
+      this.dataSelecionada =
+        null;
+
+      return;
+
+    }
+
+
+    const hoje =
+      this.obterDataHoje();
+
+
+    this.datasOpcoes =
+      this.datas
+
+        .filter(
+          data =>
+            data.data >= hoje
+            &&
+            data.data.startsWith(
+              this.mesSelecionado!.id
+            )
+        )
+
+        .sort(
+          (a, b) =>
+            a.data.localeCompare(
+              b.data
+            )
+        )
+
+        .map(
+          data => ({
+
+            id:
+              data._id,
+
+            nome:
+              this.montarNomeData(
+                data
+              ),
+
+            dataEscala:
+              data
+
+          })
+        );
+
+
+    if (
+      manterDataId
+    ) {
+
+      this.dataSelecionada =
+        this.datasOpcoes.find(
+          opcao =>
+            opcao.id ===
+            manterDataId
+        )
+        ??
+        null;
+
+    }
 
   }
 
@@ -257,7 +516,8 @@ export class CriarEscalaComponent
 
 
     const data =
-      this.dataSelecionada.dataEscala;
+      this.dataSelecionada
+        .dataEscala;
 
 
     this.carregandoData =
@@ -301,9 +561,10 @@ export class CriarEscalaComponent
           ),
 
       escalasOutroMinisterio:
-        this.escalasService.listar(
-          'Louvor'
-        )
+        this.escalasService
+          .listar(
+            'Louvor'
+          )
 
     }).subscribe({
 
@@ -314,11 +575,15 @@ export class CriarEscalaComponent
 
 
         this.escalaOutroMinisterio =
-          response.escalasOutroMinisterio.data.find(
-            escala =>
-              escala.data ===
-              data.data
-          ) ?? null;
+          response.escalasOutroMinisterio
+            .data
+            .find(
+              escala =>
+                escala.data ===
+                data.data
+            )
+          ??
+          null;
 
 
         this.integrantesDisponiveis =
@@ -346,13 +611,6 @@ export class CriarEscalaComponent
         this.prepararSelecoes();
 
 
-        /*
-         * Se ainda não existe escala,
-         * os campos ficam abertos.
-         *
-         * Se já existe escala,
-         * os campos ficam fechados.
-         */
         this.camposEscalaAbertos =
           !this.escalaExistente;
 
@@ -370,7 +628,8 @@ export class CriarEscalaComponent
 
 
         const mensagem =
-          erro?.error?.message ??
+          erro?.error?.message
+          ??
           'Não foi possível carregar os dados da data selecionada.';
 
 
@@ -385,7 +644,8 @@ export class CriarEscalaComponent
   }
 
 
-  private prepararSelecoes(): void {
+  private prepararSelecoes():
+    void {
 
     this.selecoesPorFuncao =
       {};
@@ -398,7 +658,9 @@ export class CriarEscalaComponent
 
       const integrantesEscalados =
         this.escalaExistente
-          ?.funcoes?.[funcao] ?? [];
+          ?.funcoes?.[funcao]
+        ??
+        [];
 
 
       this.selecoesPorFuncao[
@@ -451,7 +713,9 @@ export class CriarEscalaComponent
     const selecionados =
       this.selecoesPorFuncao[
         funcao
-      ] ?? [];
+      ]
+      ??
+      [];
 
 
     const opcoes = [
@@ -496,7 +760,8 @@ export class CriarEscalaComponent
   }
 
 
-  private limparSelecaoData(): void {
+  private limparSelecaoData():
+    void {
 
     this.escalaExistente =
       null;
@@ -535,8 +800,11 @@ export class CriarEscalaComponent
 
 
     const descricao =
-      item.tipo === 'Outros'
-        ? item.nome_evento ?? 'Evento'
+      item.tipo ===
+        'Outros'
+        ? item.nome_evento
+          ??
+          'Evento'
         : item.tipo;
 
 
@@ -545,7 +813,9 @@ export class CriarEscalaComponent
     ) {
 
       return (
-        `${dataFormatada} - ${descricao} - Escala criada`
+        `${dataFormatada} - `
+        + `${descricao} - `
+        + `Escala criada`
       );
 
     }
@@ -567,10 +837,94 @@ export class CriarEscalaComponent
       mes,
       dia
     ] =
-      data.split('-');
+      data.split(
+        '-'
+      );
 
 
-    return `${dia}/${mes}/${ano}`;
+    return (
+      `${dia}/${mes}/${ano}`
+    );
+
+  }
+
+
+  formatarMes(
+    chaveMes: string
+  ): string {
+
+    const [
+      ano,
+      mes
+    ] =
+      chaveMes.split(
+        '-'
+      );
+
+
+    const meses = [
+      'Janeiro',
+      'Fevereiro',
+      'Março',
+      'Abril',
+      'Maio',
+      'Junho',
+      'Julho',
+      'Agosto',
+      'Setembro',
+      'Outubro',
+      'Novembro',
+      'Dezembro'
+    ];
+
+
+    const indiceMes =
+      Number(
+        mes
+      ) - 1;
+
+
+    return (
+      `${meses[indiceMes]} de ${ano}`
+    );
+
+  }
+
+
+  private obterDataHoje():
+    string {
+
+    const hoje =
+      new Date();
+
+
+    const ano =
+      hoje.getFullYear();
+
+
+    const mes =
+      String(
+        hoje.getMonth() + 1
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    const dia =
+      String(
+        hoje.getDate()
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    return (
+      `${ano}-${mes}-${dia}`
+    );
 
   }
 
@@ -580,7 +934,9 @@ export class CriarEscalaComponent
     if (
       !this.escalaExistente
     ) {
+
       return;
+
     }
 
 
@@ -590,12 +946,15 @@ export class CriarEscalaComponent
   }
 
 
-  private marcarDataComoEscalaCriada(): void {
+  private marcarDataComoEscalaCriada():
+    void {
 
     if (
       !this.dataSelecionada
     ) {
+
       return;
+
     }
 
 
@@ -623,40 +982,9 @@ export class CriarEscalaComponent
     }
 
 
-    /*
-     * Recria as opções para atualizar
-     * imediatamente o texto:
-     * "- Escala criada".
-     */
-    this.datasOpcoes =
-      this.datas.map(
-        data => ({
-
-          id:
-            data._id,
-
-          nome:
-            this.montarNomeData(
-              data
-            ),
-
-          dataEscala:
-            data
-
-        })
-      );
-
-
-    /*
-     * Mantém a mesma data selecionada
-     * depois de recriar o select.
-     */
-    this.dataSelecionada =
-      this.datasOpcoes.find(
-        opcao =>
-          opcao.id ===
-          dataId
-      ) ?? null;
+    this.atualizarDatasOpcoes(
+      dataId
+    );
 
   }
 
@@ -668,20 +996,25 @@ export class CriarEscalaComponent
     if (
       !this.escalaOutroMinisterio
     ) {
+
       return false;
+
     }
 
 
-    return Object.values(
-      this.escalaOutroMinisterio.funcoes
-    ).some(
-      integrantes =>
-        integrantes.some(
-          integrante =>
-            integrante.id ===
-            integranteId
-        )
-    );
+    return Object
+      .values(
+        this.escalaOutroMinisterio
+          .funcoes
+      )
+      .some(
+        integrantes =>
+          integrantes.some(
+            integrante =>
+              integrante.id ===
+              integranteId
+          )
+      );
 
   }
 
@@ -708,7 +1041,9 @@ export class CriarEscalaComponent
       const selecionados =
         this.selecoesPorFuncao[
           nomeFuncao
-        ] ?? [];
+        ]
+        ??
+        [];
 
 
       const conflitantes =
@@ -723,7 +1058,9 @@ export class CriarEscalaComponent
       if (
         conflitantes.length === 0
       ) {
+
         continue;
+
       }
 
 
@@ -764,10 +1101,13 @@ export class CriarEscalaComponent
   salvarEscala(): void {
 
     if (
-      !this.dataSelecionada ||
+      !this.dataSelecionada
+      ||
       this.salvandoEscala
     ) {
+
       return;
+
     }
 
 
@@ -778,6 +1118,7 @@ export class CriarEscalaComponent
       this.snackbar.warning(
         'Selecione pelo menos um integrante antes de salvar a escala.'
       );
+
 
       return;
 
@@ -791,12 +1132,15 @@ export class CriarEscalaComponent
     if (
       this.removerConflitosComOutroMinisterio()
     ) {
+
       return;
+
     }
 
 
     const data =
-      this.dataSelecionada.dataEscala;
+      this.dataSelecionada
+        .dataEscala;
 
 
     const funcoes: {
@@ -813,7 +1157,9 @@ export class CriarEscalaComponent
       const selecionados =
         this.selecoesPorFuncao[
           funcao
-        ] ?? [];
+        ]
+        ??
+        [];
 
 
       funcoes[
@@ -878,22 +1224,16 @@ export class CriarEscalaComponent
             }
 
 
-            /*
-             * Mantém o select atualizado.
-             */
             this.marcarDataComoEscalaCriada();
 
 
-            /*
-             * Fecha os campos depois
-             * de salvar a edição.
-             */
             this.camposEscalaAbertos =
               false;
 
 
             this.snackbar.success(
-              response.message ??
+              response.message
+              ??
               'Escala atualizada com sucesso.'
             );
 
@@ -907,7 +1247,8 @@ export class CriarEscalaComponent
 
 
             const mensagem =
-              erro?.error?.message ??
+              erro?.error?.message
+              ??
               'Não foi possível atualizar a escala.';
 
 
@@ -950,22 +1291,16 @@ export class CriarEscalaComponent
           }
 
 
-          /*
-           * Atualiza imediatamente:
-           * "- Escala criada".
-           */
           this.marcarDataComoEscalaCriada();
 
 
-          /*
-           * Fecha Foto, Vídeo e Story.
-           */
           this.camposEscalaAbertos =
             false;
 
 
           this.snackbar.success(
-            response.message ??
+            response.message
+            ??
             'Escala criada com sucesso.'
           );
 
@@ -979,7 +1314,8 @@ export class CriarEscalaComponent
 
 
           const mensagem =
-            erro?.error?.message ??
+            erro?.error?.message
+            ??
             'Não foi possível criar a escala.';
 
 
@@ -1011,19 +1347,23 @@ export class CriarEscalaComponent
     if (
       conflitoOutroMinisterio
     ) {
+
       return;
+
     }
 
 
     /*
-     * Depois mantém a regra existente
-     * de aviso se a mesma pessoa estiver
-     * em mais de uma função da Mídia.
+     * Depois verifica se a mesma pessoa
+     * foi colocada em outra função
+     * da Mídia na mesma data.
      */
     const selecionados =
       this.selecoesPorFuncao[
         funcaoAtual
-      ] ?? [];
+      ]
+      ??
+      [];
 
 
     for (
@@ -1040,14 +1380,18 @@ export class CriarEscalaComponent
           outraFuncao ===
           funcaoAtual
         ) {
+
           continue;
+
         }
 
 
         const selecionadosOutraFuncao =
           this.selecoesPorFuncao[
             outraFuncao
-          ] ?? [];
+          ]
+          ??
+          [];
 
 
         const repetido =
@@ -1066,6 +1410,7 @@ export class CriarEscalaComponent
             `${integrante.nome} também está escalado para ${outraFuncao} neste dia.`
           );
 
+
           return;
 
         }
@@ -1077,14 +1422,17 @@ export class CriarEscalaComponent
   }
 
 
-  get temAlgumaSelecao(): boolean {
+  get temAlgumaSelecao():
+    boolean {
 
     return this.funcoesEscala.some(
       funcao =>
         (
           this.selecoesPorFuncao[
             funcao
-          ] ?? []
+          ]
+          ??
+          []
         ).length > 0
     );
 
@@ -1098,7 +1446,9 @@ export class CriarEscalaComponent
     return (
       this.selecoesPorFuncao[
         funcao
-      ] ?? []
+      ]
+      ??
+      []
     );
 
   }

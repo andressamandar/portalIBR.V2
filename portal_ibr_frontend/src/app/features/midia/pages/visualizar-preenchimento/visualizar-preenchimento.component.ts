@@ -1,45 +1,49 @@
-import {
-  Component,
-  inject,
-  OnInit
-} from '@angular/core';
-
-import {
-  Router
-} from '@angular/router';
-
-import {
-  DisponibilidadesService,
-  PreenchimentoDisponibilidade
+import {Component,inject, OnInit} from '@angular/core';
+import {FormsModule} from '@angular/forms';
+import {Router} from '@angular/router';
+import {DisponibilidadesService,
+  PreenchimentoDisponibilidade,
+  StatusPreenchimento
 } from '../../../../core/services/disponibilidades.service';
-
+import {PortalSnackbarService} from '../../../../core/services/portal-snackbar.service';
+import {PortalButtonComponent} from '../../../../shared/components/ui/portal-button/portal-button.component';
+import {PortalLoadingComponent} from '../../../../shared/components/ui/portal-loading/portal-loading.component';
+import { PortalEmptyStateComponent} from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
 import {
-  PortalSnackbarService
-} from '../../../../core/services/portal-snackbar.service';
+  PortalSelectComponent,
+  PortalSelectOption
+} from '../../../../shared/components/ui/portal-select/portal-select.component';
 
-import {
-  PortalButtonComponent
-} from '../../../../shared/components/ui/portal-button/portal-button.component';
 
-import {
-  PortalLoadingComponent
-} from '../../../../shared/components/ui/portal-loading/portal-loading.component';
+interface MesPreenchimentoOption
+  extends PortalSelectOption {
 
-import {
-  PortalEmptyStateComponent
-} from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
+  id: string;
+
+  nome: string;
+}
 
 
 @Component({
-  selector: 'app-visualizar-preenchimento',
-  standalone: true,
+  selector:
+    'app-visualizar-preenchimento',
+
+  standalone:
+    true,
+
   imports: [
+    FormsModule,
     PortalButtonComponent,
     PortalLoadingComponent,
-    PortalEmptyStateComponent
+    PortalEmptyStateComponent,
+    PortalSelectComponent
   ],
-  templateUrl: './visualizar-preenchimento.component.html',
-  styleUrl: './visualizar-preenchimento.component.scss'
+
+  templateUrl:
+    './visualizar-preenchimento.component.html',
+
+  styleUrl:
+    './visualizar-preenchimento.component.scss'
 })
 export class VisualizarPreenchimentoComponent
   implements OnInit {
@@ -48,40 +52,233 @@ export class VisualizarPreenchimentoComponent
     inject(Router);
 
   private readonly disponibilidadesService =
-    inject(DisponibilidadesService);
+    inject(
+      DisponibilidadesService
+    );
 
   private readonly snackbar =
-    inject(PortalSnackbarService);
+    inject(
+      PortalSnackbarService
+    );
 
 
   integrantes:
     PreenchimentoDisponibilidade[] = [];
 
-  carregando = false;
+
+  mesesOpcoes:
+    MesPreenchimentoOption[] = [];
+
+
+  mesSelecionado:
+    MesPreenchimentoOption | null = null;
+
+
+  carregando =
+    false;
 
 
   ngOnInit(): void {
 
-    this.carregarPreenchimento();
+    this.carregarMeses();
 
   }
 
 
-  private carregarPreenchimento(): void {
+  private carregarMeses(): void {
 
-    this.carregando = true;
+    this.carregando =
+      true;
 
 
     this.disponibilidadesService
-      .visualizarPreenchimento(
+      .listarDatasDisponiveis(
         'Midia'
       )
       .subscribe({
 
         next: response => {
 
+          const mesAtual =
+            this.obterMesAtual();
+
+
+          const meses =
+            new Set<string>();
+
+
+          response.data.forEach(
+            data => {
+
+              const mes =
+                data.data.substring(
+                  0,
+                  7
+                );
+
+
+              if (
+                mes >= mesAtual
+              ) {
+
+                meses.add(
+                  mes
+                );
+
+              }
+
+            }
+          );
+
+
+          this.mesesOpcoes =
+            Array.from(
+              meses
+            )
+
+              .sort()
+
+              .map(
+                mes => ({
+
+                  id:
+                    mes,
+
+                  nome:
+                    this.formatarMes(
+                      mes
+                    )
+
+                })
+              );
+
+
+          if (
+            this.mesesOpcoes.length === 0
+          ) {
+
+            this.mesSelecionado =
+              null;
+
+            this.integrantes =
+              [];
+
+            this.carregando =
+              false;
+
+            return;
+
+          }
+
+
+          this.mesSelecionado =
+            this.mesesOpcoes.find(
+              item =>
+                item.id ===
+                mesAtual
+            )
+            ??
+            this.mesesOpcoes[0];
+
+
+          this.carregarPreenchimento();
+
+        },
+
+
+        error: erro => {
+
+          this.carregando =
+            false;
+
+
+          this.mesesOpcoes =
+            [];
+
+          this.mesSelecionado =
+            null;
+
           this.integrantes =
-            response.data;
+            [];
+
+
+          const mensagem =
+            erro?.error?.message
+            ??
+            'Não foi possível carregar os meses disponíveis.';
+
+
+          this.snackbar.error(
+            mensagem
+          );
+
+        }
+
+      });
+
+  }
+
+
+  selecionarMes(): void {
+
+    if (
+      !this.mesSelecionado
+    ) {
+
+      this.integrantes =
+        [];
+
+      return;
+
+    }
+
+
+    this.carregarPreenchimento();
+
+  }
+
+
+  private carregarPreenchimento():
+    void {
+
+    if (
+      !this.mesSelecionado
+    ) {
+
+      this.integrantes =
+        [];
+
+      this.carregando =
+        false;
+
+      return;
+
+    }
+
+
+    this.carregando =
+      true;
+
+
+    this.disponibilidadesService
+      .visualizarPreenchimento(
+        'Midia',
+        this.mesSelecionado.id
+      )
+      .subscribe({
+
+        next: response => {
+
+          this.integrantes =
+            response.data
+              .sort(
+                (a, b) =>
+                  a.nome.localeCompare(
+                    b.nome,
+                    'pt-BR'
+                  )
+              );
+
 
           this.carregando =
             false;
@@ -95,8 +292,13 @@ export class VisualizarPreenchimentoComponent
             false;
 
 
+          this.integrantes =
+            [];
+
+
           const mensagem =
-            erro?.error?.message ??
+            erro?.error?.message
+            ??
             'Não foi possível carregar o preenchimento.';
 
 
@@ -115,28 +317,125 @@ export class VisualizarPreenchimentoComponent
 
     return this.integrantes.filter(
       integrante =>
-        integrante.preencheu
+        integrante.status ===
+        'preenchido'
     ).length;
 
   }
 
 
-  get totalPendentes(): number {
+  get totalParciais(): number {
 
     return this.integrantes.filter(
       integrante =>
-        !integrante.preencheu
+        integrante.status ===
+        'parcial'
     ).length;
 
   }
 
 
-  async copiarLista(): Promise<void> {
+  get totalNaoPreencheram(): number {
+
+    return this.integrantes.filter(
+      integrante =>
+        integrante.status ===
+        'nao_preencheu'
+    ).length;
+
+  }
+
+
+  obterIconeStatus(
+    status: StatusPreenchimento
+  ): string {
+
+    switch (
+      status
+    ) {
+
+      case 'preenchido':
+
+        return 'check_circle';
+
+
+      case 'parcial':
+
+        return 'pending';
+
+
+      default:
+
+        return 'cancel';
+
+    }
+
+  }
+
+
+  obterTextoStatus(
+    status: StatusPreenchimento
+  ): string {
+
+    switch (
+      status
+    ) {
+
+      case 'preenchido':
+
+        return 'Preencheu';
+
+
+      case 'parcial':
+
+        return 'Parcial';
+
+
+      default:
+
+        return 'Não preencheu';
+
+    }
+
+  }
+
+
+  obterClasseStatus(
+    status: StatusPreenchimento
+  ): string {
+
+    switch (
+      status
+    ) {
+
+      case 'preenchido':
+
+        return 'preenchido';
+
+
+      case 'parcial':
+
+        return 'parcial';
+
+
+      default:
+
+        return 'nao-preencheu';
+
+    }
+
+  }
+
+
+  async copiarLista():
+    Promise<void> {
 
     if (
       this.integrantes.length === 0
     ) {
+
       return;
+
     }
 
 
@@ -144,32 +443,69 @@ export class VisualizarPreenchimentoComponent
       this.integrantes.map(
         integrante => {
 
-          const status =
-            integrante.preencheu
-              ? '✅'
-              : '❌';
+          let status =
+            '❌';
+
+
+          if (
+            integrante.status ===
+            'preenchido'
+          ) {
+
+            status =
+              '✅';
+
+          } else if (
+            integrante.status ===
+            'parcial'
+          ) {
+
+            status =
+              '🟡';
+
+          }
 
 
           return (
-            `${status} ${integrante.nome}`
+            `${status} `
+            + `${integrante.nome} `
+            + `(${integrante.datas_preenchidas}/${integrante.total_datas})`
           );
 
         }
       );
 
 
+    const mes =
+      this.mesSelecionado
+        ? this.formatarMes(
+            this.mesSelecionado.id
+          )
+        : '';
+
+
     const texto = [
+
       'PREENCHIMENTO DE DISPONIBILIDADE - MÍDIA',
+
+      mes.toUpperCase(),
+
       '',
+
       ...linhas
-    ].join('\n');
+
+    ].join(
+      '\n'
+    );
 
 
     try {
 
-      await navigator.clipboard.writeText(
-        texto
-      );
+      await navigator
+        .clipboard
+        .writeText(
+          texto
+        );
 
 
       this.snackbar.success(
@@ -183,6 +519,76 @@ export class VisualizarPreenchimentoComponent
       );
 
     }
+
+  }
+
+
+  private obterMesAtual():
+    string {
+
+    const hoje =
+      new Date();
+
+
+    const ano =
+      hoje.getFullYear();
+
+
+    const mes =
+      String(
+        hoje.getMonth() + 1
+      )
+        .padStart(
+          2,
+          '0'
+        );
+
+
+    return (
+      `${ano}-${mes}`
+    );
+
+  }
+
+
+  formatarMes(
+    chaveMes: string
+  ): string {
+
+    const [
+      ano,
+      mes
+    ] =
+      chaveMes.split(
+        '-'
+      );
+
+
+    const meses = [
+      'Janeiro',
+      'Fevereiro',
+      'Março',
+      'Abril',
+      'Maio',
+      'Junho',
+      'Julho',
+      'Agosto',
+      'Setembro',
+      'Outubro',
+      'Novembro',
+      'Dezembro'
+    ];
+
+
+    const indiceMes =
+      Number(
+        mes
+      ) - 1;
+
+
+    return (
+      `${meses[indiceMes]} de ${ano}`
+    );
 
   }
 

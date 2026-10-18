@@ -1,10 +1,8 @@
 @use '../../../../../theme/variables' as variables;
 
-
 :host {
   display: block;
 }
-
 
 .disponibilidade-page {
   min-height: 100vh;
@@ -16,26 +14,22 @@
     variables.$background;
 }
 
-
 .disponibilidade-container {
   width: 100%;
-
   max-width: 900px;
 
-  margin: 0 auto;
+  margin:
+    0 auto;
 
   display: flex;
-
   flex-direction: column;
 
   gap:
     variables.$space-6;
 }
 
-
 .disponibilidade-header {
   display: flex;
-
   flex-direction: column;
 
   gap:
@@ -52,9 +46,11 @@
     font-weight:
       variables.$font-weight-semibold;
 
-    letter-spacing: 0.08em;
+    letter-spacing:
+      0.08em;
 
-    text-transform: uppercase;
+    text-transform:
+      uppercase;
   }
 
 
@@ -70,7 +66,8 @@
     font-weight:
       variables.$font-weight-bold;
 
-    line-height: 1.2;
+    line-height:
+      1.2;
   }
 
 
@@ -83,24 +80,24 @@
     font-size:
       variables.$font-size-md;
 
-    line-height: 1.5;
+    line-height:
+      1.5;
   }
 }
-
 
 .disponibilidade-card {
   padding:
     variables.$space-6;
 
   display: flex;
-
   flex-direction: column;
 
   gap:
     variables.$space-5;
 
   border:
-    1px solid variables.$border-light;
+    1px solid
+    variables.$border-light;
 
   border-radius:
     variables.$radius-large;
@@ -112,14 +109,14 @@
     variables.$shadow-small;
 }
 
-
 .disponibilidade-aviso {
   padding:
     variables.$space-4;
 
   display: flex;
 
-  align-items: flex-start;
+  align-items:
+    flex-start;
 
   gap:
     variables.$space-3;
@@ -148,14 +145,15 @@
     font-size:
       variables.$font-size-sm;
 
-    line-height: 1.5;
+    line-height:
+      1.5;
   }
 }
 
-
 .disponibilidade-aviso--louvor {
   border:
-    1px solid variables.$border;
+    1px solid
+    variables.$border;
 
   background:
     variables.$warning-soft;
@@ -167,26 +165,21 @@
   }
 }
 
-
 .datas-lista {
   display: flex;
-
   flex-direction: column;
 
   gap:
     variables.$space-4;
 }
 
-
 .data-bloco {
   display: flex;
-
   flex-direction: column;
 
   gap:
     variables.$space-3;
 }
-
 
 .data-item {
   width: 100%;
@@ -196,9 +189,11 @@
 
   display: flex;
 
-  align-items: center;
+  align-items:
+    center;
 
-  justify-content: space-between;
+  justify-content:
+    space-between;
 
   gap:
     variables.$space-4;
@@ -206,14 +201,15 @@
   border-radius:
     variables.$radius-medium;
 
-  text-align: left;
+  text-align:
+    left;
 
-  font: inherit;
+  font:
+    inherit;
 
   transition:
     variables.$transition;
 }
-
 
 button.data-item {
   cursor: pointer;
@@ -226,21 +222,23 @@ button.data-item {
 
 
   &:disabled {
-    cursor: not-allowed;
+    cursor:
+      not-allowed;
 
-    transform: none;
+    transform:
+      none;
   }
 }
 
-
 div.data-item {
-  cursor: default;
+  cursor:
+    default;
 }
-
 
 .data-disponivel {
   border:
-    1px solid variables.$success;
+    1px solid
+    variables.$success;
 
   background:
     variables.$success-soft;
@@ -252,10 +250,10 @@ div.data-item {
   }
 }
 
-
 .data-indisponivel {
   border:
-    1px solid variables.$danger;
+    1px solid
+    variables.$danger;
 
   background:
     variables.$danger-soft;
@@ -267,17 +265,19 @@ div.data-item {
   }
 }
 
-
 .data-bloqueada {
   border:
-    1px solid variables.$border;
+    1px solid
+    variables.$border;
 
   background:
     variables.$surface-secondary;
 
-  cursor: not-allowed;
+  cursor:
+    not-allowed;
 
-  opacity: 0.8;
+  opacity:
+    0.8;
 
 
   .data-status {
@@ -286,11 +286,13 @@ div.data-item {
   }
 }
 
-
 .data-info {
+  min-width: 0;
+
   display: flex;
 
-  flex-direction: column;
+  flex-direction:
+    column;
 
   gap:
     variables.$space-1;
@@ -329,19 +331,23 @@ div.data-item {
 
     font-weight:
       variables.$font-weight-semibold;
+
+    line-height:
+      1.4;
   }
 }
-
 
 .data-status {
   display: flex;
 
-  align-items: center;
+  align-items:
+    center;
 
   gap:
     variables.$space-2;
 
-  flex-shrink: 0;
+  flex-shrink:
+    0;
 
 
   strong {
@@ -359,23 +365,28 @@ div.data-item {
    ===================================== */
 
 .editar-disponibilidade {
-  width: fit-content;
+  width:
+    fit-content;
 
   padding:
     variables.$space-2
     variables.$space-4;
 
-  display: inline-flex;
+  display:
+    inline-flex;
 
-  align-items: center;
+  align-items:
+    center;
 
-  justify-content: center;
+  justify-content:
+    center;
 
   gap:
     variables.$space-2;
 
   border:
-    1px solid variables.$primary;
+    1px solid
+    variables.$primary;
 
   border-radius:
     variables.$radius-medium;
@@ -386,7 +397,8 @@ div.data-item {
   color:
     variables.$primary;
 
-  font: inherit;
+  font:
+    inherit;
 
   font-size:
     variables.$font-size-sm;
@@ -394,14 +406,16 @@ div.data-item {
   font-weight:
     variables.$font-weight-semibold;
 
-  cursor: pointer;
+  cursor:
+    pointer;
 
   transition:
     variables.$transition;
 
 
   .material-icons {
-    font-size: 20px;
+    font-size:
+      20px;
   }
 
 
@@ -421,9 +435,11 @@ div.data-item {
     color:
       variables.$text-secondary;
 
-    cursor: not-allowed;
+    cursor:
+      not-allowed;
 
-    opacity: 0.7;
+    opacity:
+      0.7;
   }
 }
 
@@ -439,13 +455,15 @@ div.data-item {
 
   display: flex;
 
-  align-items: flex-start;
+  align-items:
+    flex-start;
 
   gap:
     variables.$space-3;
 
   border:
-    1px solid variables.$border-light;
+    1px solid
+    variables.$border-light;
 
   border-radius:
     variables.$radius-medium;
@@ -458,9 +476,11 @@ div.data-item {
     color:
       variables.$text-secondary;
 
-    font-size: 20px;
+    font-size:
+      20px;
 
-    flex-shrink: 0;
+    flex-shrink:
+      0;
   }
 
 
@@ -473,20 +493,26 @@ div.data-item {
     font-size:
       variables.$font-size-sm;
 
-    line-height: 1.5;
+    line-height:
+      1.5;
   }
 }
 
-
 .disponibilidade-actions {
-  display: flex;
+  display:
+    flex;
 
-  justify-content: flex-end;
+  justify-content:
+    flex-end;
 
   padding-top:
     variables.$space-2;
 }
 
+
+/* =====================================
+   RESPONSIVO
+   ===================================== */
 
 @media (max-width: 600px) {
 
@@ -508,6 +534,7 @@ div.data-item {
       font-size:
         variables.$font-size-xl;
     }
+
   }
 
 
@@ -527,20 +554,24 @@ div.data-item {
 
 
   .data-status {
-    width: 100%;
+    width:
+      100%;
   }
 
 
   .editar-disponibilidade {
-    width: 100%;
+    width:
+      100%;
   }
 
 
   .disponibilidade-actions {
 
     app-portal-button {
-      width: 100%;
+      width:
+        100%;
     }
+
   }
 
 }
