@@ -58,37 +58,214 @@
   }
 }
 
+.louvores-pesquisa {
+  width: 100%;
+  max-width: 460px;
+}
+
+.pesquisa-vazia {
+  padding: variables.$space-5;
+
+  display: flex;
+  align-items: flex-start;
+  gap: variables.$space-3;
+
+  border: 1px solid variables.$border-light;
+  border-radius: variables.$radius-large;
+  background: variables.$surface;
+
+  > .material-icons {
+    flex-shrink: 0;
+
+    color: variables.$text-secondary;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: variables.$space-1;
+  }
+
+  strong {
+    color: variables.$text-primary;
+    font-size: variables.$font-size-md;
+    font-weight: variables.$font-weight-semibold;
+  }
+
+  p {
+    margin: 0;
+
+    color: variables.$text-secondary;
+    font-size: variables.$font-size-sm;
+  }
+}
+
+.categorias-louvores {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      2,
+      minmax(0, 1fr)
+    );
+
+  gap: variables.$space-5;
+
+  align-items: start;
+}
+
+.categoria-louvores {
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  border: 1px solid variables.$border-light;
+  border-radius: variables.$radius-large;
+  background: variables.$surface;
+
+  transition: variables.$transition-fast;
+}
+
+.categoria-louvores.aberta {
+  box-shadow: variables.$shadow-small;
+}
+
+.categoria-louvores-header {
+  background: variables.$surface-secondary;
+}
+
+.categoria-louvores.aberta {
+
+  .categoria-louvores-header {
+    border-bottom:
+      1px solid variables.$border-light;
+  }
+
+}
+
+.categoria-toggle {
+  width: 100%;
+
+  padding: variables.$space-4;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: variables.$space-3;
+
+  border: 0;
+  background: transparent;
+
+  color: inherit;
+  font: inherit;
+  text-align: left;
+
+  cursor: pointer;
+
+  transition: variables.$transition-fast;
+
+  &:hover {
+    background: variables.$primary-soft;
+  }
+
+  &:focus-visible {
+    outline: 2px solid variables.$primary;
+    outline-offset: -2px;
+  }
+}
+
+.categoria-toggle__conteudo {
+  min-width: 0;
+
+  display: flex;
+  align-items: flex-start;
+  gap: variables.$space-3;
+
+  > .material-icons {
+    flex-shrink: 0;
+
+    color: variables.$primary;
+  }
+
+  > div {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: variables.$space-1;
+  }
+
+  h2 {
+    margin: 0;
+
+    color: variables.$text-primary;
+    font-size: variables.$font-size-lg;
+    font-weight: variables.$font-weight-semibold;
+  }
+
+  p {
+    margin: 0;
+
+    color: variables.$text-secondary;
+    font-size: variables.$font-size-sm;
+  }
+}
+
+.categoria-toggle__seta {
+  flex-shrink: 0;
+
+  color: variables.$text-secondary;
+
+  transition: variables.$transition-fast;
+}
+
+.categoria-conteudo {
+  display: flex;
+  flex-direction: column;
+}
+
 .louvores-lista {
+  padding: variables.$space-3;
+
   display: flex;
   flex-direction: column;
   gap: variables.$space-3;
 }
 
 .louvor-card {
-  padding: variables.$space-4;
+  padding: variables.$space-3;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: variables.$space-4;
+  gap: variables.$space-3;
 
   border: 1px solid variables.$border-light;
-  border-radius: variables.$radius-large;
-  background: variables.$surface;
-  box-shadow: variables.$shadow-small;
+  border-radius: variables.$radius-medium;
+  background: variables.$surface-secondary;
+
+  transition: variables.$transition-fast;
+
+  &:hover {
+    border-color: variables.$border;
+  }
 }
 
 .louvor-info {
+  min-width: 0;
+
   display: flex;
   align-items: center;
-  gap: variables.$space-4;
-
-  min-width: 0;
+  gap: variables.$space-3;
 }
 
 .louvor-icon {
-  width: 46px;
-  height: 46px;
+  width: 40px;
+  height: 40px;
 
   display: flex;
   align-items: center;
@@ -102,21 +279,23 @@
   color: variables.$primary;
 
   .material-icons {
-    font-size: 26px;
+    font-size: 22px;
   }
 }
 
 .louvor-dados {
+  min-width: 0;
+
   display: flex;
   flex-direction: column;
-  gap: variables.$space-2;
-
-  min-width: 0;
+  gap: variables.$space-1;
 
   > strong {
     color: variables.$text-primary;
-    font-size: variables.$font-size-md;
+    font-size: variables.$font-size-sm;
     font-weight: variables.$font-weight-semibold;
+
+    overflow-wrap: anywhere;
   }
 }
 
@@ -124,11 +303,11 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: variables.$space-3;
+  gap: variables.$space-2;
 
   span,
   a {
-    font-size: variables.$font-size-sm;
+    font-size: variables.$font-size-xs;
   }
 
   span {
@@ -154,7 +333,37 @@
   flex-shrink: 0;
 }
 
+.categoria-vazia {
+  padding: variables.$space-5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: variables.$space-2;
+
+  color: variables.$text-secondary;
+  font-size: variables.$font-size-sm;
+  text-align: center;
+
+  .material-icons {
+    flex-shrink: 0;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 900px) {
+
+  .categorias-louvores {
+    grid-template-columns: 1fr;
+  }
+
+}
+
 @media (max-width: 760px) {
+
   .gerenciar-louvores-page {
     padding: variables.$space-4;
   }
@@ -176,6 +385,10 @@
     }
   }
 
+  .louvores-pesquisa {
+    max-width: none;
+  }
+
   .louvor-card {
     align-items: flex-start;
     flex-direction: column;
@@ -188,37 +401,37 @@
       flex: 1;
     }
   }
+
 }
 
-/* CATEGORIAS LADO A LADO */
-.categorias-louvores {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  align-items: start;
+@media (max-width: 600px) {
+
+  .categoria-toggle {
+    padding: variables.$space-3;
+  }
+
+  .categoria-toggle__conteudo {
+
+    h2 {
+      font-size: variables.$font-size-md;
+    }
+
+  }
+
 }
 
+@media (max-width: 480px) {
 
-/* CADA CATEGORIA */
-.categoria-louvores {
-  width: 100%;
-  min-width: 0;
-}
+  .louvor-info {
+    align-items: flex-start;
+  }
 
+  .louvor-actions {
+    flex-direction: column;
 
-/* LISTA INTERNA */
-.categoria-louvores .louvores-lista {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-
-/* RESPONSIVO */
-@media (max-width: 900px) {
-
-  .categorias-louvores {
-    grid-template-columns: 1fr;
+    app-portal-button {
+      width: 100%;
+    }
   }
 
 }

@@ -23,6 +23,7 @@ export type MinisterioDisponibilidade =
 
 
 export interface DataDisponivel {
+
   _id: string;
 
   data: string;
@@ -32,19 +33,23 @@ export interface DataDisponivel {
   nome_evento: string | null;
 
   escala_criada: boolean;
+
 }
 
 
 export interface DisponibilidadeItem {
+
   data_id: string;
 
   data: string;
 
   disponivel: boolean;
+
 }
 
 
 export interface DisponibilidadeIntegrante {
+
   _id: string;
 
   integrante_id: string;
@@ -59,58 +64,89 @@ export interface DisponibilidadeIntegrante {
 
   data_preenchimento:
     string | null;
+
 }
 
 
 export interface IntegranteDisponivel {
+
   integrante_id: string;
 
   integrante_nome: string;
+
 }
 
 
+export type StatusPreenchimento =
+  | 'preenchido'
+  | 'parcial'
+  | 'nao_preencheu';
+
+
 export interface PreenchimentoDisponibilidade {
+
+  integrante_id: string;
+
   nome: string;
 
   preencheu: boolean;
+
+  status:
+    StatusPreenchimento;
+
+  datas_preenchidas: number;
+
+  total_datas: number;
+
 }
 
 
 export interface DisponibilidadeLimitada {
+
   nome: string;
 
   datas: string[];
+
 }
 
+
 export interface IntegranteNaoEscalado {
+
   integrante_id: string;
 
   nome: string;
 
   datas: string[];
+
 }
 
 
 export interface DatasDisponiveisResponse {
+
   success: boolean;
 
-  data: DataDisponivel[];
+  data:
+    DataDisponivel[];
 
   message?: string;
+
 }
 
 
 export interface DisponibilidadeResponse {
+
   success: boolean;
 
   data:
     DisponibilidadeIntegrante | null;
 
   message?: string;
+
 }
 
 
 export interface IntegrantesDisponiveisResponse {
+
   success: boolean;
 
   data:
@@ -119,29 +155,40 @@ export interface IntegrantesDisponiveisResponse {
   total: number;
 
   message?: string;
+
 }
 
 
 export interface PreenchimentoResponse {
+
   success: boolean;
 
   data:
     PreenchimentoDisponibilidade[];
 
+  total?: number;
+
   message?: string;
+
 }
 
 
 export interface DisponibilidadesLimitadasResponse {
+
   success: boolean;
 
   data:
     DisponibilidadeLimitada[];
 
+  total?: number;
+
   message?: string;
+
 }
 
+
 export interface IntegrantesNaoEscaladosResponse {
+
   success: boolean;
 
   data:
@@ -150,9 +197,12 @@ export interface IntegrantesNaoEscaladosResponse {
   total: number;
 
   message?: string;
+
 }
 
+
 export interface SalvarDisponibilidadeRequest {
+
   integrante_id: string;
 
   integrante_nome: string;
@@ -162,10 +212,12 @@ export interface SalvarDisponibilidadeRequest {
 
   disponibilidades:
     DisponibilidadeItem[];
+
 }
 
 
 export interface DisponibilidadesResponse {
+
   success: boolean;
 
   data:
@@ -174,9 +226,12 @@ export interface DisponibilidadesResponse {
   total: number;
 
   message?: string;
+
 }
 
+
 export interface AlterarDisponibilidadeLiderancaRequest {
+
   integrante_id: string;
 
   ministerio:
@@ -185,6 +240,7 @@ export interface AlterarDisponibilidadeLiderancaRequest {
   data_id: string;
 
   disponivel: boolean;
+
 }
 
 
@@ -195,6 +251,7 @@ export class DisponibilidadesService {
 
   private readonly http =
     inject(HttpClient);
+
 
   private readonly apiUrl =
     `${environment.apiUrl}/api/disponibilidades`;
@@ -212,6 +269,7 @@ export class DisponibilidadesService {
           ministerio
         );
 
+
     return this.http
       .get<DatasDisponiveisResponse>(
         `${this.apiUrl}/datas-disponiveis`,
@@ -219,6 +277,7 @@ export class DisponibilidadesService {
           params
         }
       );
+
   }
 
 
@@ -232,6 +291,7 @@ export class DisponibilidadesService {
         this.apiUrl,
         dados
       );
+
   }
 
 
@@ -248,6 +308,7 @@ export class DisponibilidadesService {
           ministerio
         );
 
+
     return this.http
       .get<DisponibilidadeResponse>(
         `${this.apiUrl}/integrante/${integranteId}`,
@@ -255,6 +316,7 @@ export class DisponibilidadesService {
           params
         }
       );
+
   }
 
 
@@ -271,6 +333,7 @@ export class DisponibilidadesService {
           ministerio
         );
 
+
     return this.http
       .get<IntegrantesDisponiveisResponse>(
         `${this.apiUrl}/data/${dataId}/disponiveis`,
@@ -278,20 +341,36 @@ export class DisponibilidadesService {
           params
         }
       );
+
   }
 
 
   visualizarPreenchimento(
     ministerio:
-      MinisterioDisponibilidade
+      MinisterioDisponibilidade,
+    mes?: string
   ): Observable<PreenchimentoResponse> {
 
-    const params =
+    let params =
       new HttpParams()
         .set(
           'ministerio',
           ministerio
         );
+
+
+    if (
+      mes
+    ) {
+
+      params =
+        params.set(
+          'mes',
+          mes
+        );
+
+    }
+
 
     return this.http
       .get<PreenchimentoResponse>(
@@ -300,20 +379,36 @@ export class DisponibilidadesService {
           params
         }
       );
+
   }
 
 
   listarLimitadas(
     ministerio:
-      MinisterioDisponibilidade
+      MinisterioDisponibilidade,
+    mes?: string
   ): Observable<DisponibilidadesLimitadasResponse> {
 
-    const params =
+    let params =
       new HttpParams()
         .set(
           'ministerio',
           ministerio
         );
+
+
+    if (
+      mes
+    ) {
+
+      params =
+        params.set(
+          'mes',
+          mes
+        );
+
+    }
+
 
     return this.http
       .get<DisponibilidadesLimitadasResponse>(
@@ -322,6 +417,7 @@ export class DisponibilidadesService {
           params
         }
       );
+
   }
 
 
@@ -337,6 +433,7 @@ export class DisponibilidadesService {
           ministerio
         );
 
+
     return this.http
       .get<DisponibilidadesResponse>(
         this.apiUrl,
@@ -344,19 +441,36 @@ export class DisponibilidadesService {
           params
         }
       );
+
   }
 
+
   listarNaoEscaladosMes(
-  ministerio:
-    MinisterioDisponibilidade
+    ministerio:
+      MinisterioDisponibilidade,
+    mes?: string
   ): Observable<IntegrantesNaoEscaladosResponse> {
 
-    const params =
+    let params =
       new HttpParams()
         .set(
           'ministerio',
           ministerio
         );
+
+
+    if (
+      mes
+    ) {
+
+      params =
+        params.set(
+          'mes',
+          mes
+        );
+
+    }
+
 
     return this.http
       .get<IntegrantesNaoEscaladosResponse>(
@@ -370,8 +484,8 @@ export class DisponibilidadesService {
 
 
   alterarPelaLideranca(
-  dados:
-    AlterarDisponibilidadeLiderancaRequest
+    dados:
+      AlterarDisponibilidadeLiderancaRequest
   ): Observable<DisponibilidadeResponse> {
 
     return this.http
@@ -379,6 +493,7 @@ export class DisponibilidadesService {
         `${this.apiUrl}/lideranca`,
         dados
       );
+
   }
 
 }

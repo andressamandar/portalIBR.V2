@@ -64,6 +64,14 @@ interface DataEscalaOption
 }
 
 
+interface MesEscalaOption
+  extends PortalSelectOption {
+
+  id: string;
+  nome: string;
+}
+
+
 interface IntegranteFuncaoOption
   extends PortalSelectOption {
 
@@ -145,12 +153,20 @@ export class CriarEscalaComponent
 
   /*
    * =====================================
-   * DATAS
+   * DATAS E MESES
    * =====================================
    */
 
   datas:
     DataEscala[] = [];
+
+
+  mesesOpcoes:
+    MesEscalaOption[] = [];
+
+
+  mesSelecionado:
+    MesEscalaOption | null = null;
 
 
   datasOpcoes:
@@ -265,8 +281,7 @@ export class CriarEscalaComponent
    * Guarda quem já estava selecionado.
    *
    * Assim o aviso de frequência aparece
-   * somente quando alguém é adicionado,
-   * e não toda vez que o select muda.
+   * somente quando alguém é adicionado.
    */
   selecoesAnterioresPorFuncao: {
     [nomeFuncao: string]:
@@ -327,7 +342,7 @@ export class CriarEscalaComponent
 
 
         /*
-         * Lista usada no bloco
+         * Lista usada em
          * "Alterar disponibilidade".
          */
         this.integrantesDisponibilidadeOpcoes =
@@ -354,23 +369,11 @@ export class CriarEscalaComponent
             );
 
 
-        this.datasOpcoes =
-          this.datas.map(
-            data => ({
-
-              id:
-                data._id,
-
-              nome:
-                this.montarNomeData(
-                  data
-                ),
-
-              dataEscala:
-                data
-
-            })
-          );
+        /*
+         * Monta os meses e as datas
+         * válidas a partir de hoje.
+         */
+        this.prepararMesesEDatas();
 
 
         this.carregando =
@@ -406,6 +409,336 @@ export class CriarEscalaComponent
 
   /*
    * =====================================
+   * MESES E DATAS
+   * =====================================
+   */
+
+  private prepararMesesEDatas(): void {
+
+    const hoje =
+      this.obterDataHoje();
+
+
+    const mesAtual =
+      this.obterChaveMes(
+        hoje
+      );
+
+
+    const meses =
+      new Set<string>();
+
+
+    for (
+      const data
+      of this.datas
+    ) {
+
+      /*
+       * Datas anteriores ao dia atual
+       * deixam de aparecer automaticamente.
+       */
+      if (
+        data.data < hoje
+      ) {
+        continue;
+      }
+
+
+      meses.add(
+        this.obterChaveMes(
+          data.data
+        )
+      );
+
+    }
+
+
+    this.mesesOpcoes =
+      Array.from(
+        meses
+      )
+
+        .sort()
+
+        .map(
+          mes => ({
+
+            id:
+              mes,
+
+            nome:
+              this.formatarMes(
+                mes
+              )
+
+          })
+        );
+
+
+    /*
+     * Se o mês já selecionado
+     * continuar válido, mantém.
+     */
+    if (
+      this.mesSelecionado
+    ) {
+
+      const mesExistente =
+        this.mesesOpcoes.find(
+          opcao =>
+            opcao.id ===
+            this.mesSelecionado?.id
+        );
+
+
+      if (
+        mesExistente
+      ) {
+
+        this.mesSelecionado =
+          mesExistente;
+
+
+        this.atualizarDatasOpcoes();
+
+        return;
+
+      }
+
+    }
+
+
+    /*
+     * Prioridade:
+     *
+     * 1. mês atual;
+     * 2. primeiro mês futuro disponível.
+     */
+    const opcaoMesAtual =
+      this.mesesOpcoes.find(
+        opcao =>
+          opcao.id ===
+          mesAtual
+      );
+
+
+    this.mesSelecionado =
+      opcaoMesAtual
+      ?? this.mesesOpcoes[0]
+      ?? null;
+
+
+    this.atualizarDatasOpcoes();
+
+  }
+
+
+  selecionarMes(): void {
+
+    /*
+     * Trocar o mês limpa a data
+     * e todos os dados relacionados
+     * à data anterior.
+     */
+    this.dataSelecionada =
+      null;
+
+
+    this.limparSelecaoData();
+
+
+    this.atualizarDatasOpcoes();
+
+  }
+
+
+  private atualizarDatasOpcoes(): void {
+
+    if (
+      !this.mesSelecionado
+    ) {
+
+      this.datasOpcoes =
+        [];
+
+      return;
+
+    }
+
+
+    const hoje =
+      this.obterDataHoje();
+
+
+    this.datasOpcoes =
+      this.datas
+
+        .filter(
+          data => {
+
+            /*
+             * Data já passou.
+             */
+            if (
+              data.data < hoje
+            ) {
+              return false;
+            }
+
+
+            /*
+             * Exibe somente o mês
+             * selecionado.
+             */
+            return (
+              this.obterChaveMes(
+                data.data
+              )
+              ===
+              this.mesSelecionado?.id
+            );
+
+          }
+        )
+
+        .sort(
+          (a, b) =>
+            a.data.localeCompare(
+              b.data
+            )
+        )
+
+        .map(
+          data => ({
+
+            id:
+              data._id,
+
+            nome:
+              this.montarNomeData(
+                data
+              ),
+
+            dataEscala:
+              data
+
+          })
+        );
+
+  }
+
+
+  private obterDataHoje(): string {
+
+    const hoje =
+      new Date();
+
+
+    const ano =
+      hoje.getFullYear();
+
+
+    const mes =
+      String(
+        hoje.getMonth() + 1
+      ).padStart(
+        2,
+        '0'
+      );
+
+
+    const dia =
+      String(
+        hoje.getDate()
+      ).padStart(
+        2,
+        '0'
+      );
+
+
+    return (
+      `${ano}-${mes}-${dia}`
+    );
+
+  }
+
+
+  private obterChaveMes(
+    data: string
+  ): string {
+
+    const [
+      ano,
+      mes
+    ] =
+      data.split('-');
+
+
+    return (
+      `${ano}-${mes}`
+    );
+
+  }
+
+
+  private formatarMes(
+    chaveMes: string
+  ): string {
+
+    const [
+      ano,
+      mes
+    ] =
+      chaveMes.split('-');
+
+
+    const meses = [
+      'Janeiro',
+      'Fevereiro',
+      'Março',
+      'Abril',
+      'Maio',
+      'Junho',
+      'Julho',
+      'Agosto',
+      'Setembro',
+      'Outubro',
+      'Novembro',
+      'Dezembro'
+    ];
+
+
+    const indice =
+      Number(
+        mes
+      ) - 1;
+
+
+    const nomeMes =
+      meses[
+        indice
+      ];
+
+
+    if (
+      !nomeMes
+    ) {
+
+      return chaveMes;
+
+    }
+
+
+    return (
+      `${nomeMes} de ${ano}`
+    );
+
+  }
+
+
+  /*
+   * =====================================
    * SELEÇÃO DE DATA
    * =====================================
    */
@@ -424,9 +757,9 @@ export class CriarEscalaComponent
 
 
     /*
-     * Se trocar a data enquanto o bloco
-     * de alteração estiver aberto,
-     * fechamos e limpamos a seleção.
+     * Se trocar a data enquanto
+     * alteração de disponibilidade
+     * estiver aberta, fecha o bloco.
      */
     this.fecharAlteracaoDisponibilidade();
 
@@ -604,11 +937,9 @@ export class CriarEscalaComponent
 
 
       /*
-       * Guarda quem já estava na escala.
-       *
-       * Ao abrir uma escala existente,
-       * essas pessoas não devem gerar
-       * aviso imediatamente.
+       * Integrantes que já estavam
+       * na escala não geram aviso
+       * imediatamente ao editar.
        */
       this.selecoesAnterioresPorFuncao[
         funcao
@@ -628,10 +959,8 @@ export class CriarEscalaComponent
   ): IntegranteFuncaoOption[] {
 
     /*
-     * Primeiro traz somente quem:
-     *
-     * 1. está disponível;
-     * 2. possui a função.
+     * Disponíveis que exercem
+     * a função selecionada.
      */
     const disponiveis =
       this.integrantesDisponiveisCompletos
@@ -657,12 +986,9 @@ export class CriarEscalaComponent
 
 
     /*
-     * Mantemos integrantes que já
-     * estavam escalados mesmo que a
-     * disponibilidade tenha mudado.
-     *
-     * Assim não removemos automaticamente
-     * alguém de uma escala existente.
+     * Mantém quem já está escalado,
+     * mesmo se a disponibilidade
+     * tiver sido alterada posteriormente.
      */
     const selecionados =
       this.selecoesPorFuncao[
@@ -830,10 +1156,6 @@ export class CriarEscalaComponent
             false;
 
 
-          /*
-           * Procura somente a disponibilidade
-           * referente à data selecionada.
-           */
           const disponibilidadeData =
             response.data
               ?.disponibilidades
@@ -845,8 +1167,8 @@ export class CriarEscalaComponent
 
 
           /*
-           * Se já existe disponibilidade
-           * registrada, mostra o status atual.
+           * Mostra o status que já
+           * está registrado para a data.
            */
           if (
             disponibilidadeData
@@ -943,8 +1265,8 @@ export class CriarEscalaComponent
 
 
           /*
-           * Atualiza a lista local
-           * imediatamente.
+           * Atualiza imediatamente
+           * os selects da escala.
            */
           this.atualizarDisponibilidadeLocal(
             integrante.id,
@@ -998,9 +1320,6 @@ export class CriarEscalaComponent
     disponivel: boolean
   ): void {
 
-    /*
-     * MARCOU COMO DISPONÍVEL
-     */
     if (
       disponivel
     ) {
@@ -1032,9 +1351,6 @@ export class CriarEscalaComponent
 
     } else {
 
-      /*
-       * MARCOU COMO INDISPONÍVEL
-       */
       this.integrantesDisponiveis =
         this.integrantesDisponiveis
           .filter(
@@ -1046,10 +1362,6 @@ export class CriarEscalaComponent
     }
 
 
-    /*
-     * Recria a lista usada nos
-     * selects das funções.
-     */
     const idsDisponiveis =
       new Set(
         this.integrantesDisponiveis
@@ -1073,7 +1385,7 @@ export class CriarEscalaComponent
 
   /*
    * =====================================
-   * DATAS
+   * FORMATAÇÃO DE DATA
    * =====================================
    */
 
@@ -1098,7 +1410,9 @@ export class CriarEscalaComponent
     ) {
 
       return (
-        `${dataFormatada} - ${descricao} - Escala criada`
+        `${dataFormatada} - `
+        + `${descricao} - `
+        + 'Escala criada'
       );
 
     }
@@ -1123,7 +1437,9 @@ export class CriarEscalaComponent
       data.split('-');
 
 
-    return `${dia}/${mes}/${ano}`;
+    return (
+      `${dia}/${mes}/${ano}`
+    );
 
   }
 
@@ -1164,9 +1480,8 @@ export class CriarEscalaComponent
           escala => {
 
             /*
-             * Não considera a própria
-             * data que está sendo montada
-             * ou editada.
+             * Ignora a própria data
+             * que está sendo editada.
              */
             if (
               escala.data_id ===
@@ -1183,10 +1498,6 @@ export class CriarEscalaComponent
               escala.data.split('-');
 
 
-            /*
-             * Considera somente escalas
-             * do mesmo mês e ano.
-             */
             if (
               anoEscala !== anoAtual ||
               mesEscala !== mesAtual
@@ -1196,9 +1507,8 @@ export class CriarEscalaComponent
 
 
             /*
-             * Verifica se o integrante
-             * aparece em qualquer função
-             * daquela escala.
+             * Procura o integrante em
+             * qualquer função da escala.
              */
             return Object.values(
               escala.funcoes
@@ -1221,9 +1531,8 @@ export class CriarEscalaComponent
 
 
     /*
-     * Remove datas duplicadas caso
-     * a pessoa esteja em duas funções
-     * na mesma escala.
+     * Remove datas repetidas caso
+     * esteja em mais de uma função.
      */
     return [
       ...new Set(
@@ -1334,7 +1643,7 @@ export class CriarEscalaComponent
 
 
   /*
-   * Mantém a lista de escalas do mês
+   * Mantém a lista local de escalas
    * atualizada depois de criar ou editar.
    */
   private atualizarEscalaLouvorLocal(
@@ -1424,25 +1733,20 @@ export class CriarEscalaComponent
     }
 
 
-    this.datasOpcoes =
-      this.datas.map(
-        data => ({
-
-          id:
-            data._id,
-
-          nome:
-            this.montarNomeData(
-              data
-            ),
-
-          dataEscala:
-            data
-
-        })
-      );
+    /*
+     * IMPORTANTE:
+     *
+     * Mantém o filtro do mês atual
+     * e continua escondendo datas
+     * que já passaram.
+     */
+    this.atualizarDatasOpcoes();
 
 
+    /*
+     * Mantém selecionada a data
+     * que acabou de ser salva.
+     */
     this.dataSelecionada =
       this.datasOpcoes.find(
         opcao =>
@@ -1684,10 +1988,6 @@ export class CriarEscalaComponent
                 response.data;
 
 
-              /*
-               * Atualiza a lista usada
-               * pela verificação mensal.
-               */
               this.atualizarEscalaLouvorLocal(
                 response.data
               );
@@ -1761,10 +2061,6 @@ export class CriarEscalaComponent
               response.data;
 
 
-            /*
-             * Inclui a nova escala
-             * na verificação mensal.
-             */
             this.atualizarEscalaLouvorLocal(
               response.data
             );
@@ -1775,9 +2071,6 @@ export class CriarEscalaComponent
           this.marcarDataComoEscalaCriada();
 
 
-          /*
-           * Fecha os campos após salvar.
-           */
           this.camposEscalaAbertos =
             false;
 
@@ -1826,11 +2119,8 @@ export class CriarEscalaComponent
   ): void {
 
     /*
-     * Primeiro verifica conflito
-     * Louvor x Mídia.
-     *
-     * Este conflito continua bloqueando
-     * a seleção, como já funcionava.
+     * Conflito Louvor x Mídia
+     * continua bloqueando.
      */
     const conflitoOutroMinisterio =
       this.removerConflitosComOutroMinisterio(
@@ -1842,11 +2132,6 @@ export class CriarEscalaComponent
       conflitoOutroMinisterio
     ) {
 
-      /*
-       * Como o integrante conflitante
-       * já foi removido da seleção,
-       * atualizamos o estado anterior.
-       */
       this.selecoesAnterioresPorFuncao[
         funcaoAtual
       ] =
@@ -1879,8 +2164,8 @@ export class CriarEscalaComponent
 
 
     /*
-     * Descobre quem acabou de ser
-     * adicionado nesta função.
+     * Verifica somente quem acabou
+     * de ser adicionado.
      */
     const novosSelecionados =
       selecionados.filter(
@@ -1901,9 +2186,7 @@ export class CriarEscalaComponent
     ) {
 
       /*
-       * =================================
        * OUTRA FUNÇÃO NO MESMO DIA
-       * =================================
        */
       const funcoesRepetidas =
         this.obterFuncoesRepetidasNoMesmoDia(
@@ -1934,9 +2217,7 @@ export class CriarEscalaComponent
 
 
       /*
-       * =================================
        * OUTRAS DATAS NO MESMO MÊS
-       * =================================
        */
       const datasMes =
         this.obterDatasEscaladasNoMesmoMes(
@@ -1969,8 +2250,7 @@ export class CriarEscalaComponent
 
 
     /*
-     * Guarda o estado atual para
-     * a próxima alteração do select.
+     * Atualiza o estado anterior.
      */
     this.selecoesAnterioresPorFuncao[
       funcaoAtual
@@ -1982,11 +2262,8 @@ export class CriarEscalaComponent
 
 
     /*
-     * O aviso não bloqueia a escolha.
-     *
-     * Caso tenha conflito de função
-     * e frequência mensal, mostra
-     * os dois juntos.
+     * Os avisos não bloqueiam
+     * a seleção.
      */
     if (
       avisos.length > 0

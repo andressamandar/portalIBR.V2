@@ -51,13 +51,26 @@
   }
 }
 
+.filtro-mes {
+  width: 100%;
+  max-width: 360px;
+}
+
 .resumo-section {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+
+  grid-template-columns:
+    repeat(
+      4,
+      minmax(0, 1fr)
+    );
+
   gap: variables.$space-4;
 }
 
 .resumo-card {
+  min-width: 0;
+
   padding: variables.$space-5;
 
   display: flex;
@@ -70,11 +83,15 @@
   box-shadow: variables.$shadow-small;
 
   > .material-icons {
+    flex-shrink: 0;
+
     color: variables.$primary;
     font-size: 32px;
   }
 
   div {
+    min-width: 0;
+
     display: flex;
     flex-direction: column;
     gap: variables.$space-1;
@@ -88,6 +105,7 @@
     span {
       color: variables.$text-secondary;
       font-size: variables.$font-size-sm;
+      line-height: 1.3;
     }
   }
 }
@@ -97,6 +115,14 @@
 
   > .material-icons {
     color: variables.$success;
+  }
+}
+
+.resumo-parcial {
+  background: variables.$warning-soft;
+
+  > .material-icons {
+    color: variables.$warning;
   }
 }
 
@@ -167,18 +193,16 @@
   border: 1px solid variables.$border-light;
   border-radius: variables.$radius-medium;
   background: variables.$surface-secondary;
+
+  transition: variables.$transition-fast;
 }
 
 .integrante-info {
+  min-width: 0;
+
   display: flex;
   align-items: center;
   gap: variables.$space-3;
-
-  strong {
-    color: variables.$text-primary;
-    font-size: variables.$font-size-md;
-    font-weight: variables.$font-weight-semibold;
-  }
 }
 
 .integrante-avatar {
@@ -199,10 +223,39 @@
   font-weight: variables.$font-weight-bold;
 }
 
+.integrante-dados {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: variables.$space-1;
+
+  strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    color: variables.$text-primary;
+    font-size: variables.$font-size-md;
+    font-weight: variables.$font-weight-semibold;
+  }
+
+  > span {
+    color: variables.$text-secondary;
+    font-size: variables.$font-size-xs;
+    line-height: 1.4;
+  }
+}
+
 .integrante-status {
+  flex-shrink: 0;
+
   display: flex;
   align-items: center;
   gap: variables.$space-2;
+
+  .material-icons {
+    font-size: 20px;
+  }
 
   strong {
     font-size: variables.$font-size-sm;
@@ -216,16 +269,31 @@
   }
 }
 
+.integrante-item.parcial {
+  .integrante-status {
+    color: variables.$warning;
+  }
+}
+
 .integrante-item.pendente {
   .integrante-status {
     color: variables.$danger;
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
+
   .resumo-section {
-    grid-template-columns: 1fr;
+    grid-template-columns:
+      repeat(
+        2,
+        minmax(0, 1fr)
+      );
   }
+
+}
+
+@media (max-width: 760px) {
 
   .preenchimento-card-header {
     align-items: stretch;
@@ -235,9 +303,11 @@
       width: 100%;
     }
   }
+
 }
 
 @media (max-width: 600px) {
+
   .preenchimento-page {
     padding: variables.$space-4;
   }
@@ -247,9 +317,23 @@
   }
 
   .preenchimento-header {
+
     h1 {
       font-size: variables.$font-size-xl;
     }
+
+  }
+
+  .filtro-mes {
+    max-width: none;
+  }
+
+  .resumo-section {
+    grid-template-columns: 1fr;
+  }
+
+  .resumo-card {
+    padding: variables.$space-4;
   }
 
   .preenchimento-card {
@@ -261,7 +345,22 @@
     flex-direction: column;
   }
 
+  .integrante-info {
+    width: 100%;
+  }
+
+  .integrante-dados {
+
+    strong {
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+    }
+
+  }
+
   .integrante-status {
     width: 100%;
   }
+
 }

@@ -2,7 +2,6 @@
 
   <section class="escalar-louvores-container">
 
-
     <div>
 
       <app-portal-button
@@ -45,9 +44,6 @@
 
       <section class="escalar-louvores-card">
 
-
-        <!-- TODAS AS DATAS -->
-
         <app-portal-select
           name="data"
           label="Data da Escala"
@@ -62,8 +58,6 @@
         >
         </app-portal-select>
 
-
-        <!-- DATAS EM QUE O INTEGRANTE É MINISTRO -->
 
         @if (temDatasComoMinistro) {
 
@@ -117,8 +111,10 @@
                   </span>
 
                   <span
-                    class="material-icons
-                    data-ministro-button__seta"
+                    class="
+                      material-icons
+                      data-ministro-button__seta
+                    "
                   >
                     arrow_forward
                   </span>
@@ -172,9 +168,6 @@
         } @else if (
           dataSelecionada
         ) {
-
-
-          <!-- STATUS -->
 
           @if (
             louvoresEscalaExistentes
@@ -237,8 +230,6 @@
           }
 
 
-          <!-- PRÉ-VISUALIZAÇÃO DA ESCALA -->
-
           @if (
             escalaSelecionada
             &&
@@ -278,8 +269,10 @@
               ) {
 
                 <div class="preview-escala-vazia">
+
                   Nenhuma função preenchida
                   nesta escala.
+
                 </div>
 
               } @else {
@@ -317,8 +310,6 @@
 
           }
 
-
-          <!-- PERMISSÃO DO INTEGRANTE -->
 
           @if (ehIntegranteLouvor) {
 
@@ -396,8 +387,6 @@
 
           }
 
-
-          <!-- LOUVORES SELECIONADOS -->
 
           @if (
             totalSelecionados > 0
@@ -583,8 +572,6 @@
           }
 
 
-          <!-- BOTÃO EDITAR -->
-
           @if (
             louvoresEscalaExistentes
             &&
@@ -608,8 +595,6 @@
           }
 
 
-          <!-- CATÁLOGO -->
-
           @if (
             podeEditarLouvores
             &&
@@ -618,165 +603,196 @@
 
             <section class="categorias-louvores">
 
+              <div
+                class="categoria-section"
+                [class.aberta]="agitadosAberto"
+              >
 
-              <!-- AGITADOS -->
+                <header class="categoria-header">
 
-              <div class="categoria-section">
+                  <button
+                    type="button"
+                    class="categoria-toggle"
+                    [attr.aria-expanded]="agitadosAberto"
+                    (click)="alternarAgitados()"
+                  >
 
-                <div class="categoria-header">
+                    <div class="categoria-toggle__conteudo">
 
-                  <div>
+                      <span class="material-icons">
+                        music_note
+                      </span>
 
-                    <span class="material-icons">
-                      music_note
-                    </span>
+                      <div>
 
-                    <div>
+                        <h2>
+                          Louvores Agitados
+                        </h2>
 
-                      <h2>
-                        Louvores Agitados
-                      </h2>
+                        <p>
+                          {{ louvoresAgitados.length }}
+                          louvor(es) cadastrado(s)
+                        </p>
 
-                      <p>
-                        {{ louvoresAgitados.length }}
-                        louvor(es) cadastrado(s)
-                      </p>
+                      </div>
 
                     </div>
 
-                  </div>
 
-                </div>
+                    <span
+                      class="
+                        material-icons
+                        categoria-toggle__seta
+                      "
+                    >
+                      {{
+                        agitadosAberto
+                          ? 'expand_less'
+                          : 'expand_more'
+                      }}
+                    </span>
+
+                  </button>
+
+                </header>
 
 
-                <div class="categoria-pesquisa">
+                @if (agitadosAberto) {
 
-                  <app-portal-input
-                    name="pesquisaAgitados"
-                    label="Pesquisar"
-                    placeholder="Digite o nome do louvor"
-                    icon="search"
-                    [(ngModel)]="pesquisaAgitados"
-                  >
-                  </app-portal-input>
+                  <div class="categoria-conteudo">
 
-                </div>
+                    <div class="categoria-pesquisa">
+
+                      <app-portal-input
+                        name="pesquisaAgitados"
+                        label="Pesquisar"
+                        placeholder="Digite o nome do louvor"
+                        icon="search"
+                        [(ngModel)]="pesquisaAgitados"
+                      >
+                      </app-portal-input>
+
+                    </div>
 
 
-                @if (
-                  louvoresAgitadosFiltrados.length === 0
-                ) {
+                    @if (
+                      louvoresAgitadosFiltrados.length === 0
+                    ) {
 
-                  <div class="categoria-vazia">
+                      <div class="categoria-vazia">
 
-                    @if (pesquisaAgitados) {
+                        @if (pesquisaAgitados) {
 
-                      Nenhum louvor agitado encontrado.
+                          Nenhum louvor agitado encontrado.
+
+                        } @else {
+
+                          Nenhum louvor agitado cadastrado.
+
+                        }
+
+                      </div>
 
                     } @else {
 
-                      Nenhum louvor agitado cadastrado.
+                      <div class="louvores-lista">
 
-                    }
+                        @for (
+                          louvor of louvoresAgitadosFiltrados;
+                          track louvor._id
+                        ) {
 
-                  </div>
+                          <div
+                            class="louvor-item"
+                            [class.selecionado]="
+                              estaSelecionado(
+                                louvor._id
+                              )
+                            "
+                            role="button"
+                            tabindex="0"
+                            (click)="
+                              alternarLouvor(
+                                louvor
+                              )
+                            "
+                            (keydown.enter)="
+                              alternarLouvor(
+                                louvor
+                              )
+                            "
+                          >
 
-                } @else {
+                            <div class="louvor-info">
 
-                  <div class="louvores-lista">
-
-                    @for (
-                      louvor of louvoresAgitadosFiltrados;
-                      track louvor._id
-                    ) {
-
-                      <div
-                        class="louvor-item"
-                        [class.selecionado]="
-                          estaSelecionado(
-                            louvor._id
-                          )
-                        "
-                        role="button"
-                        tabindex="0"
-                        (click)="
-                          alternarLouvor(
-                            louvor
-                          )
-                        "
-                        (keydown.enter)="
-                          alternarLouvor(
-                            louvor
-                          )
-                        "
-                      >
-
-                        <div class="louvor-info">
-
-                          <strong>
-                            {{ louvor.louvor }}
-                          </strong>
+                              <strong>
+                                {{ louvor.louvor }}
+                              </strong>
 
 
-                          <div class="louvor-meta">
+                              <div class="louvor-meta">
 
-                            @if (louvor.tom) {
+                                @if (louvor.tom) {
 
-                              <span>
-                                Tom:
-                                {{ louvor.tom }}
+                                  <span>
+                                    Tom:
+                                    {{ louvor.tom }}
+                                  </span>
+
+                                }
+
+
+                                @if (louvor.link) {
+
+                                  <a
+                                    [href]="louvor.link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    (click)="
+                                      $event.stopPropagation()
+                                    "
+                                  >
+                                    Abrir link
+                                  </a>
+
+                                }
+
+                              </div>
+
+                            </div>
+
+
+                            <div class="louvor-selecao">
+
+                              <span class="material-icons">
+
+                                {{
+                                  estaSelecionado(
+                                    louvor._id
+                                  )
+                                    ? 'check_circle'
+                                    : 'radio_button_unchecked'
+                                }}
+
                               </span>
 
-                            }
+                              <span>
 
+                                {{
+                                  estaSelecionado(
+                                    louvor._id
+                                  )
+                                    ? 'Selecionado'
+                                    : 'Selecionar'
+                                }}
 
-                            @if (louvor.link) {
+                              </span>
 
-                              <a
-                                [href]="louvor.link"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                (click)="
-                                  $event.stopPropagation()
-                                "
-                              >
-                                Abrir link
-                              </a>
-
-                            }
+                            </div>
 
                           </div>
 
-                        </div>
-
-
-                        <div class="louvor-selecao">
-
-                          <span class="material-icons">
-
-                            {{
-                              estaSelecionado(
-                                louvor._id
-                              )
-                                ? 'check_circle'
-                                : 'radio_button_unchecked'
-                            }}
-
-                          </span>
-
-                          <span>
-
-                            {{
-                              estaSelecionado(
-                                louvor._id
-                              )
-                                ? 'Selecionado'
-                                : 'Selecionar'
-                            }}
-
-                          </span>
-
-                        </div>
+                        }
 
                       </div>
 
@@ -789,164 +805,196 @@
               </div>
 
 
-              <!-- CALMOS -->
+              <div
+                class="categoria-section"
+                [class.aberta]="calmosAberto"
+              >
 
-              <div class="categoria-section">
+                <header class="categoria-header">
 
-                <div class="categoria-header">
+                  <button
+                    type="button"
+                    class="categoria-toggle"
+                    [attr.aria-expanded]="calmosAberto"
+                    (click)="alternarCalmos()"
+                  >
 
-                  <div>
+                    <div class="categoria-toggle__conteudo">
 
-                    <span class="material-icons">
-                      music_note
-                    </span>
+                      <span class="material-icons">
+                        music_note
+                      </span>
 
-                    <div>
+                      <div>
 
-                      <h2>
-                        Louvores Calmos
-                      </h2>
+                        <h2>
+                          Louvores Calmos
+                        </h2>
 
-                      <p>
-                        {{ louvoresCalmos.length }}
-                        louvor(es) cadastrado(s)
-                      </p>
+                        <p>
+                          {{ louvoresCalmos.length }}
+                          louvor(es) cadastrado(s)
+                        </p>
+
+                      </div>
 
                     </div>
 
-                  </div>
 
-                </div>
+                    <span
+                      class="
+                        material-icons
+                        categoria-toggle__seta
+                      "
+                    >
+                      {{
+                        calmosAberto
+                          ? 'expand_less'
+                          : 'expand_more'
+                      }}
+                    </span>
+
+                  </button>
+
+                </header>
 
 
-                <div class="categoria-pesquisa">
+                @if (calmosAberto) {
 
-                  <app-portal-input
-                    name="pesquisaCalmos"
-                    label="Pesquisar"
-                    placeholder="Digite o nome do louvor"
-                    icon="search"
-                    [(ngModel)]="pesquisaCalmos"
-                  >
-                  </app-portal-input>
+                  <div class="categoria-conteudo">
 
-                </div>
+                    <div class="categoria-pesquisa">
+
+                      <app-portal-input
+                        name="pesquisaCalmos"
+                        label="Pesquisar"
+                        placeholder="Digite o nome do louvor"
+                        icon="search"
+                        [(ngModel)]="pesquisaCalmos"
+                      >
+                      </app-portal-input>
+
+                    </div>
 
 
-                @if (
-                  louvoresCalmosFiltrados.length === 0
-                ) {
+                    @if (
+                      louvoresCalmosFiltrados.length === 0
+                    ) {
 
-                  <div class="categoria-vazia">
+                      <div class="categoria-vazia">
 
-                    @if (pesquisaCalmos) {
+                        @if (pesquisaCalmos) {
 
-                      Nenhum louvor calmo encontrado.
+                          Nenhum louvor calmo encontrado.
+
+                        } @else {
+
+                          Nenhum louvor calmo cadastrado.
+
+                        }
+
+                      </div>
 
                     } @else {
 
-                      Nenhum louvor calmo cadastrado.
+                      <div class="louvores-lista">
 
-                    }
+                        @for (
+                          louvor of louvoresCalmosFiltrados;
+                          track louvor._id
+                        ) {
 
-                  </div>
+                          <div
+                            class="louvor-item"
+                            [class.selecionado]="
+                              estaSelecionado(
+                                louvor._id
+                              )
+                            "
+                            role="button"
+                            tabindex="0"
+                            (click)="
+                              alternarLouvor(
+                                louvor
+                              )
+                            "
+                            (keydown.enter)="
+                              alternarLouvor(
+                                louvor
+                              )
+                            "
+                          >
 
-                } @else {
+                            <div class="louvor-info">
 
-                  <div class="louvores-lista">
-
-                    @for (
-                      louvor of louvoresCalmosFiltrados;
-                      track louvor._id
-                    ) {
-
-                      <div
-                        class="louvor-item"
-                        [class.selecionado]="
-                          estaSelecionado(
-                            louvor._id
-                          )
-                        "
-                        role="button"
-                        tabindex="0"
-                        (click)="
-                          alternarLouvor(
-                            louvor
-                          )
-                        "
-                        (keydown.enter)="
-                          alternarLouvor(
-                            louvor
-                          )
-                        "
-                      >
-
-                        <div class="louvor-info">
-
-                          <strong>
-                            {{ louvor.louvor }}
-                          </strong>
+                              <strong>
+                                {{ louvor.louvor }}
+                              </strong>
 
 
-                          <div class="louvor-meta">
+                              <div class="louvor-meta">
 
-                            @if (louvor.tom) {
+                                @if (louvor.tom) {
 
-                              <span>
-                                Tom:
-                                {{ louvor.tom }}
+                                  <span>
+                                    Tom:
+                                    {{ louvor.tom }}
+                                  </span>
+
+                                }
+
+
+                                @if (louvor.link) {
+
+                                  <a
+                                    [href]="louvor.link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    (click)="
+                                      $event.stopPropagation()
+                                    "
+                                  >
+                                    Abrir link
+                                  </a>
+
+                                }
+
+                              </div>
+
+                            </div>
+
+
+                            <div class="louvor-selecao">
+
+                              <span class="material-icons">
+
+                                {{
+                                  estaSelecionado(
+                                    louvor._id
+                                  )
+                                    ? 'check_circle'
+                                    : 'radio_button_unchecked'
+                                }}
+
                               </span>
 
-                            }
+                              <span>
 
+                                {{
+                                  estaSelecionado(
+                                    louvor._id
+                                  )
+                                    ? 'Selecionado'
+                                    : 'Selecionar'
+                                }}
 
-                            @if (louvor.link) {
+                              </span>
 
-                              <a
-                                [href]="louvor.link"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                (click)="
-                                  $event.stopPropagation()
-                                "
-                              >
-                                Abrir link
-                              </a>
-
-                            }
+                            </div>
 
                           </div>
 
-                        </div>
-
-
-                        <div class="louvor-selecao">
-
-                          <span class="material-icons">
-
-                            {{
-                              estaSelecionado(
-                                louvor._id
-                              )
-                                ? 'check_circle'
-                                : 'radio_button_unchecked'
-                            }}
-
-                          </span>
-
-                          <span>
-
-                            {{
-                              estaSelecionado(
-                                louvor._id
-                              )
-                                ? 'Selecionado'
-                                : 'Selecionar'
-                            }}
-
-                          </span>
-
-                        </div>
+                        }
 
                       </div>
 
@@ -962,8 +1010,6 @@
 
           }
 
-
-          <!-- SALVAR -->
 
           @if (
             podeEditarLouvores

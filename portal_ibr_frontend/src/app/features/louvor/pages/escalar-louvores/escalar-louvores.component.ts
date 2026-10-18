@@ -79,6 +79,7 @@ interface DataLouvorOption
 
 
 interface LouvorSelecionado {
+
   louvor: Louvor;
 
   tom: string;
@@ -86,6 +87,7 @@ interface LouvorSelecionado {
 
 
 interface FuncaoEscalaPreview {
+
   nome: string;
 
   integrantes: string[];
@@ -149,6 +151,11 @@ export class EscalarLouvoresComponent
   modoEdicaoLouvores = false;
 
 
+  agitadosAberto = false;
+
+  calmosAberto = false;
+
+
   datasEscaladas:
     DataEscala[] = [];
 
@@ -192,7 +199,9 @@ export class EscalarLouvoresComponent
 
 
   ngOnInit(): void {
+
     this.carregarDadosIniciais();
+
   }
 
 
@@ -203,6 +212,7 @@ export class EscalarLouvoresComponent
       this.louvoresAgitados,
       this.pesquisaAgitados
     );
+
   }
 
 
@@ -213,11 +223,14 @@ export class EscalarLouvoresComponent
       this.louvoresCalmos,
       this.pesquisaCalmos
     );
+
   }
 
 
   get totalSelecionados(): number {
+
     return this.louvoresSelecionados.length;
+
   }
 
 
@@ -226,10 +239,12 @@ export class EscalarLouvoresComponent
     const usuario =
       this.authService.obterUsuario();
 
+
     return (
       usuario?.perfil ===
       'lideranca_louvor'
     );
+
   }
 
 
@@ -238,10 +253,12 @@ export class EscalarLouvoresComponent
     const usuario =
       this.authService.obterUsuario();
 
+
     return (
       usuario?.perfil ===
       'integrante_louvor'
     );
+
   }
 
 
@@ -252,6 +269,7 @@ export class EscalarLouvoresComponent
       &&
       this.datasMinistro.length > 0
     );
+
   }
 
 
@@ -262,7 +280,9 @@ export class EscalarLouvoresComponent
 
 
     if (!usuario) {
+
       return false;
+
     }
 
 
@@ -270,7 +290,9 @@ export class EscalarLouvoresComponent
       usuario.perfil ===
       'lideranca_louvor'
     ) {
+
       return true;
+
     }
 
 
@@ -282,7 +304,9 @@ export class EscalarLouvoresComponent
       ||
       !this.escalaSelecionada
     ) {
+
       return false;
+
     }
 
 
@@ -295,8 +319,26 @@ export class EscalarLouvoresComponent
 
     return ministracao.some(
       integrante =>
-        integrante.id === usuario.id
+        integrante.id ===
+        usuario.id
     );
+
+  }
+
+
+  alternarAgitados(): void {
+
+    this.agitadosAberto =
+      !this.agitadosAberto;
+
+  }
+
+
+  alternarCalmos(): void {
+
+    this.calmosAberto =
+      !this.calmosAberto;
+
   }
 
 
@@ -308,7 +350,9 @@ export class EscalarLouvoresComponent
     const termo =
       pesquisa
         .trim()
-        .toLocaleLowerCase('pt-BR')
+        .toLocaleLowerCase(
+          'pt-BR'
+        )
         .normalize('NFD')
         .replace(
           /[\u0300-\u036f]/g,
@@ -317,7 +361,9 @@ export class EscalarLouvoresComponent
 
 
     if (!termo) {
+
       return louvores;
+
     }
 
 
@@ -339,8 +385,10 @@ export class EscalarLouvoresComponent
         return nome.includes(
           termo
         );
+
       }
     );
+
   }
 
 
@@ -440,27 +488,35 @@ export class EscalarLouvoresComponent
             );
 
 
-        this.carregando = false;
+        this.carregando =
+          false;
+
       },
 
 
       error: erro => {
 
-        this.carregando = false;
+        this.carregando =
+          false;
 
 
         const mensagem =
           erro?.error?.message
           ??
-          'Não foi possível carregar os dados dos louvores.';
+          (
+            'Não foi possível carregar '
+            + 'os dados dos louvores.'
+          );
 
 
         this.snackbar.error(
           mensagem
         );
+
       }
 
     });
+
   }
 
 
@@ -479,9 +535,11 @@ export class EscalarLouvoresComponent
       !usuario.id
     ) {
 
-      this.datasMinistro = [];
+      this.datasMinistro =
+        [];
 
       return;
+
     }
 
 
@@ -498,7 +556,9 @@ export class EscalarLouvoresComponent
 
 
           if (!escala) {
+
             return false;
+
           }
 
 
@@ -515,8 +575,10 @@ export class EscalarLouvoresComponent
               integrante.id ===
               usuario.id
           );
+
         }
       );
+
   }
 
 
@@ -528,7 +590,9 @@ export class EscalarLouvoresComponent
     this.dataSelecionada =
       data;
 
+
     this.selecionarData();
+
   }
 
 
@@ -552,13 +616,24 @@ export class EscalarLouvoresComponent
     this.pesquisaCalmos =
       '';
 
+    this.agitadosAberto =
+      false;
 
-    if (!this.dataSelecionada) {
+    this.calmosAberto =
+      false;
+
+
+    if (
+      !this.dataSelecionada
+    ) {
+
       return;
+
     }
 
 
-    this.carregandoData = true;
+    this.carregandoData =
+      true;
 
 
     forkJoin({
@@ -584,6 +659,7 @@ export class EscalarLouvoresComponent
         this.louvoresEscalaExistentes =
           response.louvores.data;
 
+
         this.escalaSelecionada =
           response.escala.data;
 
@@ -607,11 +683,14 @@ export class EscalarLouvoresComponent
 
 
                   if (!louvor) {
+
                     return null;
+
                   }
 
 
                   return {
+
                     louvor,
 
                     tom:
@@ -620,7 +699,9 @@ export class EscalarLouvoresComponent
                       louvor.tom
                       ||
                       ''
+
                   };
+
                 }
               )
               .filter(
@@ -629,17 +710,10 @@ export class EscalarLouvoresComponent
                 ): item is LouvorSelecionado =>
                   item !== null
               );
+
         }
 
 
-        /*
-         * Se já existem louvores:
-         * abre somente em visualização.
-         *
-         * Se ainda não existem:
-         * liderança ou ministro já
-         * podem começar a selecionar.
-         */
         this.modoEdicaoLouvores =
           !this.louvoresEscalaExistentes
           &&
@@ -648,6 +722,7 @@ export class EscalarLouvoresComponent
 
         this.carregandoData =
           false;
+
       },
 
 
@@ -660,15 +735,20 @@ export class EscalarLouvoresComponent
         const mensagem =
           erro?.error?.message
           ??
-          'Não foi possível carregar os dados desta escala.';
+          (
+            'Não foi possível carregar '
+            + 'os dados desta escala.'
+          );
 
 
         this.snackbar.error(
           mensagem
         );
+
       }
 
     });
+
   }
 
 
@@ -679,12 +759,15 @@ export class EscalarLouvoresComponent
       ||
       !this.dataSelecionada
     ) {
+
       return;
+
     }
 
 
     this.modoEdicaoLouvores =
       true;
+
   }
 
 
@@ -697,6 +780,7 @@ export class EscalarLouvoresComponent
         item.louvor._id ===
         louvorId
     );
+
   }
 
 
@@ -709,7 +793,9 @@ export class EscalarLouvoresComponent
       ||
       !this.modoEdicaoLouvores
     ) {
+
       return;
+
     }
 
 
@@ -722,7 +808,9 @@ export class EscalarLouvoresComponent
         );
 
 
-    if (indice >= 0) {
+    if (
+      indice >= 0
+    ) {
 
       this.louvoresSelecionados.splice(
         indice,
@@ -730,17 +818,21 @@ export class EscalarLouvoresComponent
       );
 
       return;
+
     }
 
 
     this.louvoresSelecionados.push({
+
       louvor,
 
       tom:
         louvor.tom
         ||
         ''
+
     });
+
   }
 
 
@@ -754,7 +846,9 @@ export class EscalarLouvoresComponent
       ||
       !this.modoEdicaoLouvores
     ) {
+
       return;
+
     }
 
 
@@ -767,12 +861,15 @@ export class EscalarLouvoresComponent
 
 
     if (!item) {
+
       return;
+
     }
 
 
     item.tom =
       novoTom.trim();
+
   }
 
 
@@ -788,7 +885,12 @@ export class EscalarLouvoresComponent
       );
 
 
-    return item?.tom ?? '';
+    return (
+      item?.tom
+      ??
+      ''
+    );
+
   }
 
 
@@ -803,11 +905,14 @@ export class EscalarLouvoresComponent
       ||
       this.salvando
     ) {
+
       return;
+
     }
 
 
-    this.salvando = true;
+    this.salvando =
+      true;
 
 
     this.louvoresEscalaService
@@ -840,15 +945,20 @@ export class EscalarLouvoresComponent
           this.louvoresEscalaExistentes =
             response.data;
 
+
           this.salvando =
             false;
 
-          /*
-           * Depois de salvar,
-           * fecha automaticamente
-           * as opções de edição.
-           */
+
           this.modoEdicaoLouvores =
+            false;
+
+
+          this.agitadosAberto =
+            false;
+
+
+          this.calmosAberto =
             false;
 
 
@@ -857,6 +967,7 @@ export class EscalarLouvoresComponent
             ??
             'Louvores salvos com sucesso.'
           );
+
         },
 
 
@@ -869,15 +980,20 @@ export class EscalarLouvoresComponent
           const mensagem =
             erro?.error?.message
             ??
-            'Não foi possível salvar os louvores.';
+            (
+              'Não foi possível salvar '
+              + 'os louvores.'
+            );
 
 
           this.snackbar.error(
             mensagem
           );
+
         }
 
       });
+
   }
 
 
@@ -902,6 +1018,7 @@ export class EscalarLouvoresComponent
     return (
       `${data} - ${descricao}`
     );
+
   }
 
 
@@ -914,12 +1031,15 @@ export class EscalarLouvoresComponent
       mes,
       dia
     ] =
-      data.split('-');
+      data.split(
+        '-'
+      );
 
 
     return (
       `${dia}/${mes}/${ano}`
     );
+
   }
 
 
@@ -929,7 +1049,9 @@ export class EscalarLouvoresComponent
     if (
       !this.escalaSelecionada
     ) {
+
       return [];
+
     }
 
 
@@ -942,6 +1064,7 @@ export class EscalarLouvoresComponent
       )
       .map(
         ([nome, integrantes]) => ({
+
           nome,
 
           integrantes:
@@ -949,14 +1072,17 @@ export class EscalarLouvoresComponent
               integrante =>
                 integrante.nome
             )
+
         })
       );
+
   }
 
 
   private prepararVideos(): void {
 
-    this.videosEmbed = {};
+    this.videosEmbed =
+      {};
 
 
     for (
@@ -964,8 +1090,12 @@ export class EscalarLouvoresComponent
       of this.louvores
     ) {
 
-      if (!louvor.link) {
+      if (
+        !louvor.link
+      ) {
+
         continue;
+
       }
 
 
@@ -975,8 +1105,12 @@ export class EscalarLouvoresComponent
         );
 
 
-      if (!videoId) {
+      if (
+        !videoId
+      ) {
+
         continue;
+
       }
 
 
@@ -991,7 +1125,9 @@ export class EscalarLouvoresComponent
           .bypassSecurityTrustResourceUrl(
             url
           );
+
     }
+
   }
 
 
@@ -1002,7 +1138,9 @@ export class EscalarLouvoresComponent
     try {
 
       const url =
-        new URL(link);
+        new URL(
+          link
+        );
 
 
       if (
@@ -1013,11 +1151,17 @@ export class EscalarLouvoresComponent
 
         return (
           url.pathname
-            .replace('/', '')
-            .split('/')[0]
+            .replace(
+              '/',
+              ''
+            )
+            .split(
+              '/'
+            )[0]
           ||
           null
         );
+
       }
 
 
@@ -1035,6 +1179,7 @@ export class EscalarLouvoresComponent
           return url.searchParams.get(
             'v'
           );
+
         }
 
 
@@ -1046,10 +1191,13 @@ export class EscalarLouvoresComponent
 
           return (
             url.pathname
-              .split('/')[2]
+              .split(
+                '/'
+              )[2]
             ||
             null
           );
+
         }
 
 
@@ -1061,11 +1209,15 @@ export class EscalarLouvoresComponent
 
           return (
             url.pathname
-              .split('/')[2]
+              .split(
+                '/'
+              )[2]
             ||
             null
           );
+
         }
+
       }
 
 
@@ -1074,7 +1226,9 @@ export class EscalarLouvoresComponent
     } catch {
 
       return null;
+
     }
+
   }
 
 
@@ -1089,6 +1243,7 @@ export class EscalarLouvoresComponent
       ??
       null
     );
+
   }
 
 
@@ -1103,12 +1258,14 @@ export class EscalarLouvoresComponent
       ]);
 
       return;
+
     }
 
 
     void this.router.navigate([
       '/louvor/integrante'
     ]);
+
   }
 
 }

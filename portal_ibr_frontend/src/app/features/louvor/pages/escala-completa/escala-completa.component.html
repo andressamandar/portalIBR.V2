@@ -1,13 +1,17 @@
 <main class="escala-completa-page">
+
   <section class="escala-completa-container">
 
     <div>
+
       <app-portal-button
         variant="text"
         icon="arrow_back"
-        (buttonClick)="voltar()">
+        (buttonClick)="voltar()"
+      >
         Voltar
       </app-portal-button>
+
     </div>
 
 
@@ -32,7 +36,8 @@
     @if (carregando) {
 
       <app-portal-loading
-        message="Carregando escala completa...">
+        message="Carregando escala completa..."
+      >
       </app-portal-loading>
 
     } @else {
@@ -49,7 +54,8 @@
             [options]="mesesOpcoes"
             optionLabel="nome"
             optionValue="id"
-            [(ngModel)]="mesSelecionado">
+            [(ngModel)]="mesSelecionado"
+          >
           </app-portal-select>
 
         </div>
@@ -66,12 +72,17 @@
               variant="primary"
               icon="download"
               [disabled]="gerandoPdf"
-              (buttonClick)="baixarPdf()">
+              (buttonClick)="baixarPdf()"
+            >
 
               @if (gerandoPdf) {
+
                 Gerando PDF...
+
               } @else {
+
                 Baixar Escala do Mês
+
               }
 
             </app-portal-button>
@@ -110,7 +121,9 @@
         </section>
 
 
-        @if (datasMesSelecionado.length === 0) {
+        @if (
+          datasMesSelecionado.length === 0
+        ) {
 
           <section class="escala-completa-vazia">
 
@@ -163,6 +176,20 @@
             </div>
 
 
+            <div class="tabela-scroll-dica">
+
+              <span class="material-icons">
+                swipe
+              </span>
+
+              <span>
+                Deslize para o lado para visualizar
+                todas as datas.
+              </span>
+
+            </div>
+
+
             <div class="tabela-escala-wrapper">
 
               <table class="tabela-escala">
@@ -175,13 +202,16 @@
                       Integrante
                     </th>
 
+
                     @for (
                       data of datasMesSelecionado;
                       track data.id
                     ) {
 
-                      <th>
+                      <th class="coluna-data">
+
                         {{ data.label }}
+
                       </th>
 
                     }
@@ -202,7 +232,8 @@
 
                       <th
                         scope="row"
-                        class="coluna-integrante">
+                        class="coluna-integrante"
+                      >
 
                         {{ linha.integrante }}
 
@@ -214,7 +245,7 @@
                         track data.id
                       ) {
 
-                        <td>
+                        <td class="coluna-funcao">
 
                           {{
                             linha.funcoesPorData[
@@ -259,4 +290,5 @@
     }
 
   </section>
+
 </main>

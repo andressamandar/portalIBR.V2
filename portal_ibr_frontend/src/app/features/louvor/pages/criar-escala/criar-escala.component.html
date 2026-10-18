@@ -26,7 +26,7 @@
       </h1>
 
       <p>
-        Selecione uma data para montar ou editar
+        Selecione o mês e a data para montar ou editar
         a escala do Ministério de Louvor.
       </p>
 
@@ -45,21 +45,74 @@
       <section class="criar-escala-card">
 
 
-        <!-- DATA -->
+        <!-- =====================================
+             MÊS E DATA
+             ===================================== -->
 
-        <app-portal-select
-          name="data"
-          label="Data"
-          placeholder="Selecione uma data"
-          icon="event"
-          [options]="datasOpcoes"
-          optionLabel="nome"
-          optionValue="id"
-          [required]="true"
-          [(ngModel)]="dataSelecionada"
-          (ngModelChange)="selecionarData()"
-        >
-        </app-portal-select>
+        @if (mesesOpcoes.length > 0) {
+
+          <div class="seletores-data">
+
+
+            <!-- MÊS -->
+
+            <app-portal-select
+              name="mes"
+              label="Mês"
+              placeholder="Selecione o mês"
+              icon="calendar_month"
+              [options]="mesesOpcoes"
+              optionLabel="nome"
+              optionValue="id"
+              [required]="true"
+              [(ngModel)]="mesSelecionado"
+              (ngModelChange)="selecionarMes()"
+            >
+            </app-portal-select>
+
+
+            <!-- DATA -->
+
+            <app-portal-select
+              name="data"
+              label="Data"
+              placeholder="Selecione uma data"
+              icon="event"
+              [options]="datasOpcoes"
+              optionLabel="nome"
+              optionValue="id"
+              [required]="true"
+              [(ngModel)]="dataSelecionada"
+              (ngModelChange)="selecionarData()"
+            >
+            </app-portal-select>
+
+          </div>
+
+        } @else {
+
+          <div class="sem-datas-futuras">
+
+            <span class="material-icons">
+              event_busy
+            </span>
+
+            <div>
+
+              <strong>
+                Nenhuma data disponível
+              </strong>
+
+              <p>
+                Não existem datas de hoje em diante
+                cadastradas para criar uma escala.
+              </p>
+
+            </div>
+
+          </div>
+
+        }
 
 
         @if (carregandoData) {
@@ -72,7 +125,9 @@
         } @else if (dataSelecionada) {
 
 
-          <!-- RESUMO DA DATA -->
+          <!-- =====================================
+               RESUMO DA DATA
+               ===================================== -->
 
           <div class="data-resumo">
 
@@ -195,7 +250,9 @@
           </div>
 
 
-          <!-- ALTERAR DISPONIBILIDADE -->
+          <!-- =====================================
+               ALTERAR DISPONIBILIDADE
+               ===================================== -->
 
           @if (alterandoDisponibilidade) {
 
@@ -316,7 +373,9 @@
           }
 
 
-          <!-- EDITAR ESCALA EXISTENTE -->
+          <!-- =====================================
+               EDITAR ESCALA EXISTENTE
+               ===================================== -->
 
           @if (
             escalaExistente &&
@@ -337,7 +396,9 @@
           }
 
 
-          <!-- MONTAR / EDITAR ESCALA -->
+          <!-- =====================================
+               MONTAR / EDITAR ESCALA
+               ===================================== -->
 
           @if (camposEscalaAbertos) {
 
@@ -406,7 +467,9 @@
               </div>
 
 
-              <!-- PRÉ-VISUALIZAÇÃO -->
+              <!-- =====================================
+                   PRÉ-VISUALIZAÇÃO
+                   ===================================== -->
 
               @if (temAlgumaSelecao) {
 
@@ -485,7 +548,9 @@
               }
 
 
-              <!-- SALVAR ESCALA -->
+              <!-- =====================================
+                   SALVAR ESCALA
+                   ===================================== -->
 
               <div class="escala-actions">
 

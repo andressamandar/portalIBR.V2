@@ -47,8 +47,12 @@ import {
 
 
 @Component({
-  selector: 'app-gerenciar-louvores',
-  standalone: true,
+  selector:
+    'app-gerenciar-louvores',
+
+  standalone:
+    true,
+
   imports: [
     FormsModule,
     PortalButtonComponent,
@@ -56,8 +60,12 @@ import {
     PortalEmptyStateComponent,
     PortalInputComponent
   ],
-  templateUrl: './gerenciar-louvores.component.html',
-  styleUrl: './gerenciar-louvores.component.scss'
+
+  templateUrl:
+    './gerenciar-louvores.component.html',
+
+  styleUrl:
+    './gerenciar-louvores.component.scss'
 })
 export class GerenciarLouvoresComponent
   implements OnInit {
@@ -75,46 +83,107 @@ export class GerenciarLouvoresComponent
     inject(MatDialog);
 
 
-  louvores: Louvor[] = [];
+  louvores:
+    Louvor[] = [];
 
-  carregando = false;
 
-  pesquisa = '';
+  carregando =
+    false;
+
+
+  pesquisa =
+    '';
+
+
+  agitadosAberto =
+    false;
+
+
+  calmosAberto =
+    false;
 
 
   ngOnInit(): void {
+
     this.carregarLouvores();
+
   }
 
 
-  get louvoresAgitados(): Louvor[] {
+  get louvoresAgitados():
+    Louvor[] {
 
     return this.filtrarLouvores(
       this.louvores.filter(
         louvor =>
-          louvor.categoria === 'Agitado'
+          louvor.categoria ===
+          'Agitado'
       )
     );
+
   }
 
 
-  get louvoresCalmos(): Louvor[] {
+  get louvoresCalmos():
+    Louvor[] {
 
     return this.filtrarLouvores(
       this.louvores.filter(
         louvor =>
-          louvor.categoria === 'Calmo'
+          louvor.categoria ===
+          'Calmo'
       )
     );
+
   }
 
 
-  get possuiResultadoPesquisa(): boolean {
+  get possuiResultadoPesquisa():
+    boolean {
 
     return (
-      this.louvoresAgitados.length > 0 ||
+      this.louvoresAgitados.length > 0
+      ||
       this.louvoresCalmos.length > 0
     );
+
+  }
+
+
+  alternarAgitados(): void {
+
+    this.agitadosAberto =
+      !this.agitadosAberto;
+
+  }
+
+
+  alternarCalmos(): void {
+
+    this.calmosAberto =
+      !this.calmosAberto;
+
+  }
+
+
+  aoPesquisar(): void {
+
+    if (
+      !this.pesquisa.trim()
+    ) {
+
+      return;
+
+    }
+
+
+    this.agitadosAberto =
+      true;
+
+
+    this.calmosAberto =
+      true;
+
   }
 
 
@@ -129,11 +198,16 @@ export class GerenciarLouvoresComponent
 
 
     return louvores
+
       .filter(
         louvor => {
 
-          if (!termo) {
+          if (
+            !termo
+          ) {
+
             return true;
+
           }
 
 
@@ -149,6 +223,7 @@ export class GerenciarLouvoresComponent
 
         }
       )
+
       .sort(
         (a, b) =>
           a.louvor.localeCompare(
@@ -156,6 +231,7 @@ export class GerenciarLouvoresComponent
             'pt-BR'
           )
       );
+
   }
 
 
@@ -168,17 +244,21 @@ export class GerenciarLouvoresComponent
       .toLocaleLowerCase(
         'pt-BR'
       )
-      .normalize('NFD')
+      .normalize(
+        'NFD'
+      )
       .replace(
         /[\u0300-\u036f]/g,
         ''
       );
+
   }
 
 
   carregarLouvores(): void {
 
-    this.carregando = true;
+    this.carregando =
+      true;
 
 
     this.louvoresService
@@ -190,8 +270,10 @@ export class GerenciarLouvoresComponent
           this.louvores =
             response.data;
 
+
           this.carregando =
             false;
+
         },
 
 
@@ -202,16 +284,19 @@ export class GerenciarLouvoresComponent
 
 
           const mensagem =
-            erro?.error?.message ??
+            erro?.error?.message
+            ??
             'Não foi possível carregar os louvores.';
 
 
           this.snackbar.error(
             mensagem
           );
+
         }
 
       });
+
   }
 
 
@@ -220,6 +305,7 @@ export class GerenciarLouvoresComponent
     void this.router.navigate([
       '/louvor/lideranca/louvores/gerenciar/novo'
     ]);
+
   }
 
 
@@ -232,6 +318,7 @@ export class GerenciarLouvoresComponent
       louvorId,
       'editar'
     ]);
+
   }
 
 
@@ -244,11 +331,15 @@ export class GerenciarLouvoresComponent
         PortalDialogComponent,
         {
           data: {
+
             title:
               'Excluir louvor',
 
             message:
-              `Deseja realmente excluir o louvor "${louvor.louvor}"?`,
+              (
+                'Deseja realmente excluir o louvor '
+                + `"${louvor.louvor}"?`
+              ),
 
             type:
               'danger',
@@ -258,6 +349,7 @@ export class GerenciarLouvoresComponent
 
             cancelText:
               'Cancelar'
+
           }
         }
       );
@@ -271,7 +363,9 @@ export class GerenciarLouvoresComponent
           if (
             confirmado !== true
           ) {
+
             return;
+
           }
 
 
@@ -284,31 +378,39 @@ export class GerenciarLouvoresComponent
               next: response => {
 
                 this.snackbar.success(
-                  response.message ??
+                  response.message
+                  ??
                   'Louvor excluído com sucesso.'
                 );
 
 
                 this.carregarLouvores();
+
               },
 
 
               error: erro => {
 
                 const mensagem =
-                  erro?.error?.message ??
-                  'Não foi possível excluir o louvor.';
+                  erro?.error?.message
+                  ??
+                  (
+                    'Não foi possível excluir '
+                    + 'o louvor.'
+                  );
 
 
                 this.snackbar.error(
                   mensagem
                 );
+
               }
 
             });
 
         }
       );
+
   }
 
 
@@ -317,6 +419,7 @@ export class GerenciarLouvoresComponent
     void this.router.navigate([
       '/louvor/lideranca/louvores'
     ]);
+
   }
 
 }

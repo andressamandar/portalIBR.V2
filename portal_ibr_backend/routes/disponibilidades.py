@@ -2,6 +2,10 @@ from flask import Blueprint, request, jsonify
 
 from database.mongo import db
 
+from repositories.escalas_repository import (
+    EscalasRepository
+)
+
 from services.disponibilidades_service import (
     buscar_disponibilidade_integrante_service,
     listar_disponibilidades_service,
@@ -9,9 +13,13 @@ from services.disponibilidades_service import (
     salvar_disponibilidade_service,
     listar_disponibilidades_limitadas_service,
     listar_nao_escalados_mes_service,
-    alterar_disponibilidade_lideranca_service
+    alterar_disponibilidade_lideranca_service,
+    listar_preenchimento_mes_service
 )
-from middlewares.auth_middleware import (require_permission)
+
+from middlewares.auth_middleware import (
+    require_permission
+)
 
 
 disponibilidades_bp = Blueprint(
@@ -31,30 +39,96 @@ def listar_datas_disponiveis():
         "ministerio"
     )
 
+    if not ministerio:
+        return jsonify({
+            "success": False,
+            "message": (
+                "Ministério é obrigatório."
+            )
+        }), 400
+
     filtro = {
-        "ministerio": ministerio,
-        "ativo": True
+        "ministerio":
+            ministerio,
+
+        "ativo":
+            True
+    }
+
+    documentos_datas = list(
+        db.datas_escala
+        .find(
+            filtro
+        )
+        .sort(
+            "data",
+            1
+        )
+    )
+
+    ids_datas = [
+        str(
+            documento["_id"]
+        )
+
+        for documento
+        in documentos_datas
+    ]
+
+    escalas = (
+        EscalasRepository
+        .listar_por_datas(
+            ids_datas,
+            ministerio
+        )
+    )
+
+    ids_com_escala = {
+        str(
+            escala.get(
+                "data_id"
+            )
+        )
+
+        for escala
+        in escalas
+
+        if escala.get(
+            "data_id"
+        )
     }
 
     datas = []
 
-    for d in db.datas_escala.find(
-        filtro
-    ).sort("data", 1):
+    for documento in documentos_datas:
+
+        data_id = str(
+            documento["_id"]
+        )
 
         datas.append({
-            "_id": str(
-                d["_id"]
-            ),
-            "data": d["data"],
-            "tipo": d["tipo"],
-            "nome_evento": d.get(
-                "nome_evento"
-            ),
-            "escala_criada": d.get(
-                "escala_criada",
-                False
-            )
+
+            "_id":
+                data_id,
+
+            "data":
+                documento.get(
+                    "data"
+                ),
+
+            "tipo":
+                documento.get(
+                    "tipo"
+                ),
+
+            "nome_evento":
+                documento.get(
+                    "nome_evento"
+                ),
+
+            "escala_criada":
+                data_id
+                in ids_com_escala
         })
 
     return jsonify({
@@ -69,9 +143,12 @@ def listar_datas_disponiveis():
 )
 def listar_disponibilidades():
 
-    return listar_disponibilidades_service(
-        ministerio=request.args.get(
-            "ministerio"
+    return (
+        listar_disponibilidades_service(
+            ministerio=
+                request.args.get(
+                    "ministerio"
+                )
         )
     )
 
@@ -82,10 +159,13 @@ def listar_disponibilidades():
 )
 def salvar_disponibilidade():
 
-    return salvar_disponibilidade_service(
-        request.get_json(
-            silent=True
-        ) or {}
+    return (
+        salvar_disponibilidade_service(
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
     )
 
 
@@ -101,6 +181,7 @@ def buscar_disponibilidade(
         buscar_disponibilidade_integrante_service(
             integrante_id=
                 integrante_id,
+
             ministerio=
                 request.args.get(
                     "ministerio"
@@ -117,10 +198,15 @@ def listar_disponiveis_por_data(
     data_id
 ):
 
-    return listar_disponiveis_por_data_service(
-        data_id=data_id,
-        ministerio=request.args.get(
-            "ministerio"
+    return (
+        listar_disponiveis_por_data_service(
+            data_id=
+                data_id,
+
+            ministerio=
+                request.args.get(
+                    "ministerio"
+                )
         )
     )
 
@@ -131,59 +217,19 @@ def listar_disponiveis_por_data(
 )
 def visualizar_preenchimento():
 
-    ministerio = request.args.get(
-        "ministerio"
-    )
-
-    integrantes = list(
-        db.integrantes.find({
-            "ministerios": ministerio,
-            "ativo": True
-        })
-    )
-
-    resposta = []
-
-    for integrante in integrantes:
-
-        disponibilidade = (
-            db.disponibilidades.find_one({
-                "integrante_id": str(
-                    integrante["_id"]
+    return (
+        listar_preenchimento_mes_service(
+            ministerio=
+                request.args.get(
+                    "ministerio"
                 ),
-                "ministerio":
-                    ministerio
-            })
+
+            mes=
+                request.args.get(
+                    "mes"
+                )
         )
-
-
-        preencheu = (
-            disponibilidade is not None
-            and disponibilidade.get(
-                "data_preenchimento"
-            ) is not None
-        )
-
-
-        resposta.append({
-            "nome":
-                integrante["nome"],
-
-            "preencheu":
-                preencheu
-        })
-
-
-    resposta.sort(
-        key=lambda item:
-            item["nome"].casefold()
     )
-
-
-    return jsonify({
-        "success": True,
-        "data": resposta
-    })
 
 @disponibilidades_bp.route(
     "/limitadas",
@@ -196,13 +242,20 @@ def disponibilidades_limitadas():
             ministerio=
                 request.args.get(
                     "ministerio"
+                ),
+
+            mes=
+                request.args.get(
+                    "mes"
                 )
         )
     )
-    
+
+
 @disponibilidades_bp.route(
-"/nao-escalados-mes",
-methods=["GET"])
+    "/nao-escalados-mes",
+    methods=["GET"]
+)
 def nao_escalados_mes():
 
     return (
@@ -210,14 +263,19 @@ def nao_escalados_mes():
             ministerio=
                 request.args.get(
                     "ministerio"
+                ),
+
+            mes=
+                request.args.get(
+                    "mes"
                 )
         )
     )
-    
+
 
 @disponibilidades_bp.route(
-"/lideranca",
-methods=["PUT"]
+    "/lideranca",
+    methods=["PUT"]
 )
 @require_permission(
     "alterar_disponibilidade"
@@ -232,6 +290,8 @@ def alterar_disponibilidade_lideranca():
                 )
                 or {}
             ),
-            usuario=request.usuario
+
+            usuario=
+                request.usuario
         )
     )

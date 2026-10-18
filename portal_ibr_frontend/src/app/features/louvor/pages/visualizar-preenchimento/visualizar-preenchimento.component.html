@@ -1,50 +1,108 @@
 <main class="preenchimento-page">
+
   <section class="preenchimento-container">
 
     <div>
+
       <app-portal-button
         variant="text"
         icon="arrow_back"
-        (buttonClick)="voltar()">
+        (buttonClick)="voltar()"
+      >
         Voltar
       </app-portal-button>
+
     </div>
 
-    <header class="preenchimento-header">
-      <span>Ministério de Louvor</span>
 
-      <h1>Visualizar Preenchimento</h1>
+    <header class="preenchimento-header">
+
+      <span>
+        Ministério de Louvor
+      </span>
+
+      <h1>
+        Visualizar Preenchimento
+      </h1>
 
       <p>
-        Acompanhe quais integrantes já informaram
-        a disponibilidade.
+        Acompanhe o preenchimento da disponibilidade
+        dos integrantes em cada mês.
       </p>
+
     </header>
+
+
+    @if (
+      mesesOpcoes.length > 0
+    ) {
+
+      <section class="filtro-mes">
+
+        <app-portal-select
+          name="mes"
+          label="Mês"
+          placeholder="Selecione o mês"
+          icon="calendar_month"
+          [options]="mesesOpcoes"
+          optionLabel="nome"
+          optionValue="id"
+          [(ngModel)]="mesSelecionado"
+          (ngModelChange)="selecionarMes()"
+        >
+        </app-portal-select>
+
+      </section>
+
+    }
+
 
     @if (carregando) {
 
       <app-portal-loading
-        message="Carregando preenchimento...">
+        message="Carregando preenchimento..."
+      >
       </app-portal-loading>
 
-    } @else if (integrantes.length === 0) {
+    } @else if (
+      mesesOpcoes.length === 0
+    ) {
+
+      <app-portal-empty-state
+        icon="event_busy"
+        title="Nenhum mês disponível"
+        message="Não existem datas do mês atual ou dos próximos meses."
+      >
+      </app-portal-empty-state>
+
+    } @else if (
+      integrantes.length === 0
+    ) {
 
       <app-portal-empty-state
         icon="group_off"
         title="Nenhum integrante encontrado"
-        message="Não há integrantes ativos no Ministério de Louvor.">
+        message="Não há integrantes ativos no Ministério de Louvor."
+      >
       </app-portal-empty-state>
 
     } @else {
 
       <section class="resumo-section">
 
-        <div class="resumo-card resumo-preenchido">
+        <div
+          class="
+            resumo-card
+            resumo-preenchido
+          "
+        >
+
           <span class="material-icons">
             check_circle
           </span>
 
           <div>
+
             <strong>
               {{ totalPreencheram }}
             </strong>
@@ -52,31 +110,72 @@
             <span>
               Preencheram
             </span>
+
           </div>
+
         </div>
 
-        <div class="resumo-card resumo-pendente">
+
+        <div
+          class="
+            resumo-card
+            resumo-parcial
+          "
+        >
+
+          <span class="material-icons">
+            pending
+          </span>
+
+          <div>
+
+            <strong>
+              {{ totalParciais }}
+            </strong>
+
+            <span>
+              Parcial
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div
+          class="
+            resumo-card
+            resumo-pendente
+          "
+        >
+
           <span class="material-icons">
             cancel
           </span>
 
           <div>
+
             <strong>
               {{ totalPendentes }}
             </strong>
 
             <span>
-              Pendentes
+              Não preencheram
             </span>
+
           </div>
+
         </div>
 
+
         <div class="resumo-card">
+
           <span class="material-icons">
             groups
           </span>
 
           <div>
+
             <strong>
               {{ integrantes.length }}
             </strong>
@@ -84,74 +183,149 @@
             <span>
               Total de integrantes
             </span>
+
           </div>
+
         </div>
 
       </section>
+
 
       <section class="preenchimento-card">
 
         <div class="preenchimento-card-header">
 
           <div>
-            <h2>Integrantes</h2>
+
+            <h2>
+              Integrantes
+            </h2>
 
             <p>
-              Confira quem já enviou a disponibilidade.
+              Confira o preenchimento
+              do mês selecionado.
             </p>
+
           </div>
+
 
           <app-portal-button
             variant="secondary"
             icon="content_copy"
-            (buttonClick)="copiarLista()">
+            (buttonClick)="copiarLista()"
+          >
             Copiar Lista
           </app-portal-button>
 
         </div>
 
+
         <div class="integrantes-lista">
 
           @for (
             integrante of integrantes;
-            track integrante.nome
+            track integrante.integrante_id
           ) {
 
             <div
               class="integrante-item"
-              [class.preenchido]="integrante.preencheu"
-              [class.pendente]="!integrante.preencheu"
+
+              [class.preenchido]="
+                integrante.status ===
+                'preenchido'
+              "
+
+              [class.parcial]="
+                integrante.status ===
+                'parcial'
+              "
+
+              [class.pendente]="
+                integrante.status ===
+                'nao_preencheu'
+              "
             >
 
               <div class="integrante-info">
 
                 <div class="integrante-avatar">
-                  {{ integrante.nome.charAt(0).toUpperCase() }}
+
+                  {{
+                    integrante.nome
+                      .charAt(0)
+                      .toUpperCase()
+                  }}
+
                 </div>
 
-                <strong>
-                  {{ integrante.nome }}
-                </strong>
+
+                <div class="integrante-dados">
+
+                  <strong>
+                    {{ integrante.nome }}
+                  </strong>
+
+
+                  <span>
+
+                    {{
+                      integrante.datas_preenchidas
+                    }}
+
+                    de
+
+                    {{
+                      integrante.total_datas
+                    }}
+
+                    datas preenchidas
+
+                  </span>
+
+                </div>
 
               </div>
 
+
               <div class="integrante-status">
 
-                <span class="material-icons">
-                  {{
-                    integrante.preencheu
-                      ? 'check_circle'
-                      : 'cancel'
-                  }}
-                </span>
+                @if (
+                  integrante.status ===
+                  'preenchido'
+                ) {
 
-                <strong>
-                  {{
-                    integrante.preencheu
-                      ? 'Preencheu'
-                      : 'Pendente'
-                  }}
-                </strong>
+                  <span class="material-icons">
+                    check_circle
+                  </span>
+
+                  <strong>
+                    Preencheu
+                  </strong>
+
+                } @else if (
+                  integrante.status ===
+                  'parcial'
+                ) {
+
+                  <span class="material-icons">
+                    pending
+                  </span>
+
+                  <strong>
+                    Parcial
+                  </strong>
+
+                } @else {
+
+                  <span class="material-icons">
+                    cancel
+                  </span>
+
+                  <strong>
+                    Não preencheu
+                  </strong>
+
+                }
 
               </div>
 
@@ -166,4 +340,5 @@
     }
 
   </section>
+
 </main>
