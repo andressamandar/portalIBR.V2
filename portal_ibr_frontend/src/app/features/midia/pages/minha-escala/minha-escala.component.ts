@@ -1,20 +1,12 @@
-import {
-  Component,
-  inject,
-  OnInit
-} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 
-import {
-  Router
-} from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
-import {
-  forkJoin
-} from 'rxjs';
+import { Router } from '@angular/router';
 
-import {
-  jsPDF
-} from 'jspdf';
+import { forkJoin } from 'rxjs';
+
+import { jsPDF } from 'jspdf';
 
 import {
   AuthService
@@ -52,7 +44,6 @@ interface MinhaEscalaItem {
   funcoes: string[];
 }
 
-
 interface EscalaIntegradaItem {
   ministerio: 'Louvor' | 'Midia';
   escala: Escala;
@@ -65,32 +56,26 @@ interface EscalaIntegradaItem {
   selector: 'app-minha-escala',
   standalone: true,
   imports: [
+    FormsModule,
     PortalButtonComponent,
     PortalLoadingComponent
   ],
   templateUrl: './minha-escala.component.html',
   styleUrl: './minha-escala.component.scss'
 })
-export class MinhaEscalaComponent
-  implements OnInit {
+export class MinhaEscalaComponent implements OnInit {
 
-  private readonly router =
-    inject(Router);
+  private readonly router = inject(Router);
 
-  private readonly authService =
-    inject(AuthService);
+  private readonly authService = inject(AuthService);
 
-  private readonly escalasService =
-    inject(EscalasService);
+  private readonly escalasService = inject(EscalasService);
 
-  private readonly integrantesService =
-    inject(IntegrantesService);
+  private readonly integrantesService = inject(IntegrantesService);
 
-  private readonly louvoresEscalaService =
-    inject(LouvoresEscalaService);
+  private readonly louvoresEscalaService = inject(LouvoresEscalaService);
 
-  private readonly snackbar =
-    inject(PortalSnackbarService);
+  private readonly snackbar = inject(PortalSnackbarService);
 
 
   carregando = false;
@@ -101,9 +86,11 @@ export class MinhaEscalaComponent
 
   podeBaixarEscalaCompleta = false;
 
+  escalas: MinhaEscalaItem[] = [];
 
-  escalas:
-    MinhaEscalaItem[] = [];
+  mesSelecionado = this.obterDataHoje().slice(0, 7);
+
+  private mesesLouvor: string[] = [];
 
 
   ngOnInit(): void {
@@ -115,11 +102,59 @@ export class MinhaEscalaComponent
   }
 
 
+  // FILTRO MENSAL
+
+  get mesesOpcoes(): string[] {
+
+    return [
+      ...new Set([
+        this.obterDataHoje().slice(0, 7),
+
+        ...this.escalas.map(
+          item => item.escala.data.slice(0, 7)
+        ),
+
+        ...this.mesesLouvor
+      ])
+    ].sort();
+
+  }
+
+
+  get escalasFiltradas(): MinhaEscalaItem[] {
+
+    return this.escalas.filter(
+      item =>
+        item.escala.data.slice(0, 7) ===
+        this.mesSelecionado
+    );
+
+  }
+
+
+  formatarMes(mes: string): string {
+
+    const [ano, numero] = mes.split('-').map(Number);
+
+    const nome = new Date(
+      ano,
+      numero - 1,
+      1
+    ).toLocaleDateString('pt-BR', {
+      month: 'long',
+      year: 'numeric'
+    });
+
+    return nome.charAt(0).toUpperCase() + nome.slice(1);
+
+  }
+
+
+  // CARREGAR ESCALAS DA MÍDIA
+
   private carregarMinhaEscala(): void {
 
-    const usuario =
-      this.authService.obterUsuario();
-
+    const usuario = this.authService.obterUsuario();
 
     if (!usuario?.id) {
 
@@ -128,11 +163,10 @@ export class MinhaEscalaComponent
       );
 
       return;
+
     }
 
-
     this.carregando = true;
-
 
     this.escalasService
       .listar('Midia')
@@ -140,63 +174,47 @@ export class MinhaEscalaComponent
 
         next: response => {
 
-          const hoje =
-            this.obterDataHoje();
+          const hoje = this.obterDataHoje();
 
+          this.escalas = response.data
 
-          this.escalas =
-            response.data
+            .filter(
+              escala => escala.data >= hoje
+            )
 
-              .filter(
-                escala =>
-                  escala.data >= hoje
+            .map(escala => ({
+              escala,
+
+              funcoes: this.obterFuncoesIntegrante(
+                escala,
+                usuario.id!
               )
+            }))
 
-              .map(
-                escala => ({
-                  escala,
+            .filter(
+              item => item.funcoes.length > 0
+            )
 
-                  funcoes:
-                    this.obterFuncoesIntegrante(
-                      escala,
-                      usuario.id!
-                    )
-                })
-              )
+            .sort(
+              (a, b) =>
+                a.escala.data.localeCompare(
+                  b.escala.data
+                )
+            );
 
-              .filter(
-                item =>
-                  item.funcoes.length > 0
-              )
-
-              .sort(
-                (a, b) =>
-                  a.escala.data.localeCompare(
-                    b.escala.data
-                  )
-              );
-
-
-          this.carregando =
-            false;
+          this.carregando = false;
 
         },
 
-
         error: erro => {
 
-          this.carregando =
-            false;
-
+          this.carregando = false;
 
           const mensagem =
             erro?.error?.message ??
             'Não foi possível carregar sua escala.';
 
-
-          this.snackbar.error(
-            mensagem
-          );
+          this.snackbar.error(mensagem);
 
         }
 
@@ -205,21 +223,19 @@ export class MinhaEscalaComponent
   }
 
 
+  // VERIFICAR SE O INTEGRANTE PARTICIPA
+  // DOS DOIS MINISTÉRIOS
+
   private verificarMinisteriosIntegrante(): void {
 
-    const usuario =
-      this.authService.obterUsuario();
-
+    const usuario = this.authService.obterUsuario();
 
     if (!usuario?.id) {
       return;
     }
 
-
     this.integrantesService
-      .buscarPorId(
-        usuario.id
-      )
+      .buscarPorId(usuario.id)
       .subscribe({
 
         next: response => {
@@ -231,17 +247,54 @@ export class MinhaEscalaComponent
                 ministerio === 'Midia'
             );
 
-
           this.podeBaixarEscalaCompleta =
             ministerios.length > 1;
 
-        },
+          if (this.podeBaixarEscalaCompleta) {
 
+            this.escalasService
+              .listar('Louvor')
+              .subscribe({
+
+                next: resposta => {
+
+                  const hoje = this.obterDataHoje();
+
+                  this.mesesLouvor = resposta.data
+
+                    .filter(
+                      escala =>
+                        escala.data >= hoje &&
+                        this.obterFuncoesIntegrante(
+                          escala,
+                          usuario.id!
+                        ).length > 0
+                    )
+
+                    .map(
+                      escala =>
+                        escala.data.slice(0, 7)
+                    );
+
+                },
+
+                error: () => {
+
+                  this.snackbar.error(
+                    'Não foi possível carregar os meses das escalas de Louvor.'
+                  );
+
+                }
+
+              });
+
+          }
+
+        },
 
         error: () => {
 
-          this.podeBaixarEscalaCompleta =
-            false;
+          this.podeBaixarEscalaCompleta = false;
 
         }
 
@@ -250,118 +303,88 @@ export class MinhaEscalaComponent
   }
 
 
+  // OBTER FUNÇÕES DO INTEGRANTE
+
   private obterFuncoesIntegrante(
     escala: Escala,
     integranteId: string
   ): string[] {
 
-    return Object.entries(
-      escala.funcoes
-    )
+    return Object.entries(escala.funcoes)
 
       .filter(
         ([, integrantes]) =>
           integrantes.some(
             integrante =>
-              integrante.id ===
-              integranteId
+              integrante.id === integranteId
           )
       )
 
       .map(
-        ([nomeFuncao]) =>
-          nomeFuncao
+        ([nomeFuncao]) => nomeFuncao
       );
 
   }
 
 
+  // FORMATAÇÃO DE DATAS
+
   private obterDataHoje(): string {
 
-    const hoje =
-      new Date();
+    const hoje = new Date();
 
+    const ano = hoje.getFullYear();
 
-    const ano =
-      hoje.getFullYear();
+    const mes = String(
+      hoje.getMonth() + 1
+    ).padStart(2, '0');
 
-
-    const mes =
-      String(
-        hoje.getMonth() + 1
-      ).padStart(
-        2,
-        '0'
-      );
-
-
-    const dia =
-      String(
-        hoje.getDate()
-      ).padStart(
-        2,
-        '0'
-      );
-
+    const dia = String(
+      hoje.getDate()
+    ).padStart(2, '0');
 
     return `${ano}-${mes}-${dia}`;
 
   }
 
 
-  formatarData(
-    data: string
-  ): string {
+  formatarData(data: string): string {
 
-    const [
-      ano,
-      mes,
-      dia
-    ] = data.split('-');
-
+    const [ano, mes, dia] = data.split('-');
 
     return `${dia}/${mes}/${ano}`;
 
   }
 
 
+  // PDF INDIVIDUAL DA MÍDIA
+
   baixarPdf(): void {
 
     if (
-      this.escalas.length === 0 ||
+      this.escalasFiltradas.length === 0 ||
       this.gerandoPdf
     ) {
       return;
     }
 
-
     this.gerandoPdf = true;
-
 
     try {
 
       const usuario =
-        this.authService
-          .obterUsuario();
+        this.authService.obterUsuario();
 
-
-      const doc =
-        new jsPDF();
-
+      const doc = new jsPDF();
 
       let y = 20;
 
 
-      doc.setFont(
-        'helvetica',
-        'bold'
-      );
+      // CABEÇALHO
 
+      doc.setFont('helvetica', 'bold');
 
-      doc.setFontSize(
-        18
-      );
-
+      doc.setFontSize(18);
 
       doc.text(
         'Minha Escala - Ministério de Mídia',
@@ -369,20 +392,11 @@ export class MinhaEscalaComponent
         y
       );
 
-
       y += 10;
 
+      doc.setFont('helvetica', 'normal');
 
-      doc.setFont(
-        'helvetica',
-        'normal'
-      );
-
-
-      doc.setFontSize(
-        11
-      );
-
+      doc.setFontSize(11);
 
       doc.text(
         `Integrante: ${usuario?.nome ?? ''}`,
@@ -390,19 +404,23 @@ export class MinhaEscalaComponent
         y
       );
 
+      y += 7;
+
+      doc.text(
+        `Mês: ${this.formatarMes(this.mesSelecionado)}`,
+        14,
+        y
+      );
 
       y += 12;
 
 
-      this.escalas.forEach(
-        (
-          item,
-          indice
-        ) => {
+      // ESCALAS DO MÊS SELECIONADO
 
-          if (
-            y > 260
-          ) {
+      this.escalasFiltradas.forEach(
+        (item, indice) => {
+
+          if (y > 260) {
 
             doc.addPage();
 
@@ -410,51 +428,29 @@ export class MinhaEscalaComponent
 
           }
 
+          doc.setFont('helvetica', 'bold');
 
-          doc.setFont(
-            'helvetica',
-            'bold'
-          );
-
-
-          doc.setFontSize(
-            14
-          );
-
+          doc.setFontSize(14);
 
           doc.text(
-            this.formatarData(
-              item.escala.data
-            ),
+            this.formatarData(item.escala.data),
             14,
             y
           );
 
-
           y += 8;
 
+          doc.setFont('helvetica', 'normal');
 
-          doc.setFont(
-            'helvetica',
-            'normal'
-          );
-
-
-          doc.setFontSize(
-            11
-          );
-
+          doc.setFontSize(11);
 
           const textoFuncoes =
             `Função(ões): ${item.funcoes.join(', ')}`;
 
-
-          const linhas =
-            doc.splitTextToSize(
-              textoFuncoes,
-              175
-            );
-
+          const linhas = doc.splitTextToSize(
+            textoFuncoes,
+            175
+          );
 
           doc.text(
             linhas,
@@ -462,23 +458,19 @@ export class MinhaEscalaComponent
             y
           );
 
+          y += linhas.length * 6;
 
-          y +=
-            linhas.length * 6;
 
+          // SEPARADOR ENTRE AS DATAS
 
           if (
             indice <
-            this.escalas.length - 1
+            this.escalasFiltradas.length - 1
           ) {
 
             y += 6;
 
-
-            doc.setDrawColor(
-              220
-            );
-
+            doc.setDrawColor(220);
 
             doc.line(
               14,
@@ -486,7 +478,6 @@ export class MinhaEscalaComponent
               196,
               y
             );
-
 
             y += 10;
 
@@ -496,10 +487,11 @@ export class MinhaEscalaComponent
       );
 
 
-      doc.save(
-        'minha-escala-midia.pdf'
-      );
+      // DOWNLOAD DO PDF
 
+      doc.save(
+        `minha-escala-midia-${this.mesSelecionado}.pdf`
+      );
 
       this.snackbar.success(
         'PDF da sua escala gerado com sucesso.'
@@ -512,160 +504,141 @@ export class MinhaEscalaComponent
         erro
       );
 
-
       this.snackbar.error(
         'Não foi possível gerar o PDF da sua escala.'
       );
 
     } finally {
 
-      this.gerandoPdf =
-        false;
+      this.gerandoPdf = false;
 
     }
 
   }
 
 
+  // CARREGAR ESCALA UNIFICADA
+  // LOUVOR + MÍDIA
+
   baixarPdfCompleto(): void {
 
     const usuario =
       this.authService.obterUsuario();
 
-
     if (
       !usuario?.id ||
+      !this.podeBaixarEscalaCompleta ||
       this.gerandoPdfCompleto
     ) {
       return;
     }
 
+    const mes = this.mesSelecionado;
 
-    this.gerandoPdfCompleto =
-      true;
-
+    this.gerandoPdfCompleto = true;
 
     forkJoin({
 
       escalasLouvor:
-        this.escalasService.listar(
-          'Louvor'
-        ),
+        this.escalasService.listar('Louvor'),
 
       escalasMidia:
-        this.escalasService.listar(
-          'Midia'
-        ),
+        this.escalasService.listar('Midia'),
 
       louvores:
-        this.louvoresEscalaService.listar(
-          'Louvor'
-        )
+        this.louvoresEscalaService.listar('Louvor')
 
     }).subscribe({
 
       next: response => {
 
-        const hoje =
-          this.obterDataHoje();
-
+        const hoje = this.obterDataHoje();
 
         const escalasIntegradas:
           EscalaIntegradaItem[] = [];
 
 
+        // ESCALAS DO LOUVOR
+
         response.escalasLouvor.data
 
           .filter(
             escala =>
-              escala.data >= hoje
+              escala.data >= hoje &&
+              escala.data.slice(0, 7) === mes
           )
 
-          .forEach(
-            escala => {
+          .forEach(escala => {
 
-              const funcoes =
-                this.obterFuncoesIntegrante(
-                  escala,
-                  usuario.id!
-                );
-
-
-              if (
-                funcoes.length === 0
-              ) {
-                return;
-              }
-
-
-              const louvoresDaData =
-                response.louvores.data.find(
-                  item =>
-                    item.data_id ===
-                    escala.data_id
-                )
-                  ?.louvores
-                ?? [];
-
-
-              escalasIntegradas.push({
-
-                ministerio:
-                  'Louvor',
-
+            const funcoes =
+              this.obterFuncoesIntegrante(
                 escala,
+                usuario.id!
+              );
 
-                funcoes,
-
-                louvores:
-                  louvoresDaData
-
-              });
-
+            if (funcoes.length === 0) {
+              return;
             }
-          );
 
+            const louvoresDaData =
+              response.louvores.data.find(
+                item =>
+                  item.data_id === escala.data_id
+              )?.louvores ?? [];
+
+            escalasIntegradas.push({
+
+              ministerio: 'Louvor',
+
+              escala,
+
+              funcoes,
+
+              louvores: louvoresDaData
+
+            });
+
+          });
+
+
+        // ESCALAS DA MÍDIA
 
         response.escalasMidia.data
 
           .filter(
             escala =>
-              escala.data >= hoje
+              escala.data >= hoje &&
+              escala.data.slice(0, 7) === mes
           )
 
-          .forEach(
-            escala => {
+          .forEach(escala => {
 
-              const funcoes =
-                this.obterFuncoesIntegrante(
-                  escala,
-                  usuario.id!
-                );
-
-
-              if (
-                funcoes.length === 0
-              ) {
-                return;
-              }
-
-
-              escalasIntegradas.push({
-
-                ministerio:
-                  'Midia',
-
+            const funcoes =
+              this.obterFuncoesIntegrante(
                 escala,
+                usuario.id!
+              );
 
-                funcoes,
-
-                louvores: []
-
-              });
-
+            if (funcoes.length === 0) {
+              return;
             }
-          );
 
+            escalasIntegradas.push({
+
+              ministerio: 'Midia',
+
+              escala,
+
+              funcoes,
+
+              louvores: []
+
+            });
+
+          });
+
+
+        // ORDENAR ESCALAS POR DATA
 
         escalasIntegradas.sort(
           (a, b) => {
@@ -675,42 +648,30 @@ export class MinhaEscalaComponent
                 b.escala.data
               );
 
-
-            if (
-              comparacaoData !== 0
-            ) {
+            if (comparacaoData !== 0) {
               return comparacaoData;
             }
 
-
-            if (
-              a.ministerio ===
-              b.ministerio
-            ) {
+            if (a.ministerio === b.ministerio) {
               return 0;
             }
 
-
-            return (
-              a.ministerio === 'Louvor'
-                ? -1
-                : 1
-            );
+            return a.ministerio === 'Louvor'
+              ? -1
+              : 1;
 
           }
         );
 
 
-        if (
-          escalasIntegradas.length === 0
-        ) {
+        // VERIFICAR SE EXISTEM ESCALAS
 
-          this.gerandoPdfCompleto =
-            false;
+        if (escalasIntegradas.length === 0) {
 
+          this.gerandoPdfCompleto = false;
 
           this.snackbar.error(
-            'Você não possui próximas escalas para gerar o PDF.'
+            'Você não possui próximas escalas no mês selecionado.'
           );
 
           return;
@@ -718,14 +679,28 @@ export class MinhaEscalaComponent
         }
 
 
-        this.gerarPdfCompleto(
-          escalasIntegradas
-        );
+        // GERAR PDF UNIFICADO
 
+        try {
 
-        this.gerandoPdfCompleto =
-          false;
+          this.gerarPdfCompleto(
+            escalasIntegradas,
+            mes
+          );
 
+        } catch {
+
+          this.gerandoPdfCompleto = false;
+
+          this.snackbar.error(
+            'Não foi possível gerar o PDF da escala unificada.'
+          );
+
+          return;
+
+        }
+
+        this.gerandoPdfCompleto = false;
 
         this.snackbar.success(
           'PDF da escala completa gerado com sucesso.'
@@ -733,21 +708,15 @@ export class MinhaEscalaComponent
 
       },
 
-
       error: erro => {
 
-        this.gerandoPdfCompleto =
-          false;
-
+        this.gerandoPdfCompleto = false;
 
         const mensagem =
           erro?.error?.message ??
           'Não foi possível carregar as escalas para gerar o PDF completo.';
 
-
-        this.snackbar.error(
-          mensagem
-        );
+        this.snackbar.error(mensagem);
 
       }
 
@@ -756,31 +725,26 @@ export class MinhaEscalaComponent
   }
 
 
+  // GERAR PDF UNIFICADO
+
   private gerarPdfCompleto(
-    escalas: EscalaIntegradaItem[]
+    escalas: EscalaIntegradaItem[],
+    mes: string
   ): void {
 
     const usuario =
       this.authService.obterUsuario();
 
-
-    const doc =
-      new jsPDF();
-
+    const doc = new jsPDF();
 
     let y = 20;
 
 
-    doc.setFont(
-      'helvetica',
-      'bold'
-    );
+    // CABEÇALHO
 
+    doc.setFont('helvetica', 'bold');
 
-    doc.setFontSize(
-      18
-    );
-
+    doc.setFontSize(18);
 
     doc.text(
       'Minha Escala Completa',
@@ -788,20 +752,11 @@ export class MinhaEscalaComponent
       y
     );
 
-
     y += 10;
 
+    doc.setFont('helvetica', 'normal');
 
-    doc.setFont(
-      'helvetica',
-      'normal'
-    );
-
-
-    doc.setFontSize(
-      11
-    );
-
+    doc.setFontSize(11);
 
     doc.text(
       `Integrante: ${usuario?.nome ?? ''}`,
@@ -809,30 +764,32 @@ export class MinhaEscalaComponent
       y
     );
 
+    y += 7;
+
+    doc.text(
+      `Mês: ${this.formatarMes(mes)}`,
+      14,
+      y
+    );
 
     y += 14;
 
 
-    const datas =
-      Array.from(
-        new Set(
-          escalas.map(
-            item =>
-              item.escala.data
-          )
+    // AGRUPAR ESCALAS POR DATA
+
+    const datas = Array.from(
+      new Set(
+        escalas.map(
+          item => item.escala.data
         )
-      ).sort();
+      )
+    ).sort();
 
 
     datas.forEach(
-      (
-        data,
-        indiceData
-      ) => {
+      (data, indiceData) => {
 
-        if (
-          y > 245
-        ) {
+        if (y > 245) {
 
           doc.addPage();
 
@@ -840,227 +797,164 @@ export class MinhaEscalaComponent
 
         }
 
+        doc.setFont('helvetica', 'bold');
 
-        doc.setFont(
-          'helvetica',
-          'bold'
-        );
-
-
-        doc.setFontSize(
-          14
-        );
-
+        doc.setFontSize(14);
 
         doc.text(
-          this.formatarData(
-            data
-          ),
+          this.formatarData(data),
           14,
           y
         );
-
 
         y += 9;
 
 
         const escalasDaData =
           escalas.filter(
-            item =>
-              item.escala.data ===
-              data
+            item => item.escala.data === data
           );
 
 
-        escalasDaData.forEach(
-          item => {
+        escalasDaData.forEach(item => {
 
-            if (
-              y > 250
-            ) {
+          if (y > 250) {
 
-              doc.addPage();
+            doc.addPage();
 
-              y = 20;
+            y = 20;
 
-            }
+          }
 
 
-            doc.setFont(
-              'helvetica',
-              'bold'
+          // IDENTIFICAÇÃO DO MINISTÉRIO
+
+          doc.setFont('helvetica', 'bold');
+
+          doc.setFontSize(11);
+
+          doc.text(
+            item.ministerio === 'Louvor'
+              ? 'LOUVOR'
+              : 'MÍDIA',
+            18,
+            y
+          );
+
+          y += 7;
+
+
+          // FUNÇÕES DO INTEGRANTE
+
+          doc.setFont('helvetica', 'normal');
+
+          const textoFuncoes =
+            `Função(ões): ${item.funcoes.join(', ')}`;
+
+          const linhasFuncoes =
+            doc.splitTextToSize(
+              textoFuncoes,
+              170
             );
 
+          doc.text(
+            linhasFuncoes,
+            18,
+            y
+          );
 
-            doc.setFontSize(
-              11
-            );
+          y += linhasFuncoes.length * 6;
 
+
+          // LOUVORES ESCALADOS
+
+          if (item.ministerio === 'Louvor') {
+
+            y += 2;
+
+            doc.setFont('helvetica', 'bold');
 
             doc.text(
-              item.ministerio === 'Louvor'
-                ? 'LOUVOR'
-                : 'MÍDIA',
+              'Louvores:',
               18,
               y
             );
-
 
             y += 7;
 
-
-            doc.setFont(
-              'helvetica',
-              'normal'
-            );
+            doc.setFont('helvetica', 'normal');
 
 
-            const textoFuncoes =
-              `Função(ões): ${item.funcoes.join(', ')}`;
+            if (item.louvores.length === 0) {
 
+              const mensagem =
+                'Nenhum louvor escalado para esta data até o momento.';
 
-            const linhasFuncoes =
-              doc.splitTextToSize(
-                textoFuncoes,
-                170
-              );
-
-
-            doc.text(
-              linhasFuncoes,
-              18,
-              y
-            );
-
-
-            y +=
-              linhasFuncoes.length * 6;
-
-
-            if (
-              item.ministerio ===
-              'Louvor'
-            ) {
-
-              y += 2;
-
-
-              doc.setFont(
-                'helvetica',
-                'bold'
-              );
-
+              const linhas =
+                doc.splitTextToSize(
+                  mensagem,
+                  165
+                );
 
               doc.text(
-                'Louvores:',
-                18,
+                linhas,
+                22,
                 y
               );
 
+              y += linhas.length * 6;
 
-              y += 7;
+            } else {
 
+              item.louvores.forEach(
+                (louvor, indiceLouvor) => {
 
-              doc.setFont(
-                'helvetica',
-                'normal'
-              );
+                  if (y > 270) {
 
+                    doc.addPage();
 
-              if (
-                item.louvores.length === 0
-              ) {
-
-                const mensagem =
-                  'Nenhum louvor escalado para esta data até o momento.';
-
-
-                const linhas =
-                  doc.splitTextToSize(
-                    mensagem,
-                    165
-                  );
-
-
-                doc.text(
-                  linhas,
-                  22,
-                  y
-                );
-
-
-                y +=
-                  linhas.length * 6;
-
-              } else {
-
-                item.louvores.forEach(
-                  (
-                    louvor,
-                    indiceLouvor
-                  ) => {
-
-                    if (
-                      y > 270
-                    ) {
-
-                      doc.addPage();
-
-                      y = 20;
-
-                    }
-
-
-                    const tom =
-                      louvor.tom
-                        ? ` - Tom: ${louvor.tom}`
-                        : '';
-
-
-                    const texto =
-                      `${indiceLouvor + 1}. ${louvor.louvor}${tom}`;
-
-
-                    const linhas =
-                      doc.splitTextToSize(
-                        texto,
-                        160
-                      );
-
-
-                    doc.text(
-                      linhas,
-                      22,
-                      y
-                    );
-
-
-                    y +=
-                      linhas.length * 6;
+                    y = 20;
 
                   }
-                );
 
-              }
+                  const tom = louvor.tom
+                    ? ` - Tom: ${louvor.tom}`
+                    : '';
+
+                  const texto =
+                    `${indiceLouvor + 1}. ${louvor.louvor}${tom}`;
+
+                  const linhas =
+                    doc.splitTextToSize(
+                      texto,
+                      160
+                    );
+
+                  doc.text(
+                    linhas,
+                    22,
+                    y
+                  );
+
+                  y += linhas.length * 6;
+
+                }
+              );
 
             }
 
-
-            y += 7;
-
           }
-        );
+
+          y += 7;
+
+        });
 
 
-        if (
-          indiceData <
-          datas.length - 1
-        ) {
+        // SEPARADOR ENTRE AS DATAS
 
-          doc.setDrawColor(
-            220
-          );
+        if (indiceData < datas.length - 1) {
 
+          doc.setDrawColor(220);
 
           doc.line(
             14,
@@ -1068,7 +962,6 @@ export class MinhaEscalaComponent
             196,
             y
           );
-
 
           y += 10;
 
@@ -1078,12 +971,16 @@ export class MinhaEscalaComponent
     );
 
 
+    // DOWNLOAD DO PDF UNIFICADO
+
     doc.save(
-      'minha-escala-completa.pdf'
+      `minha-escala-completa-${mes}.pdf`
     );
 
   }
 
+
+  // VOLTAR AO DASHBOARD
 
   voltar(): void {
 
