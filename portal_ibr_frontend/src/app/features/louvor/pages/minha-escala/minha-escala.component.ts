@@ -1,30 +1,74 @@
-import {Component,inject,OnInit} from '@angular/core';
-import {Router} from '@angular/router';
-import {forkJoin} from 'rxjs';
-import {jsPDF} from 'jspdf';
-import {AuthService} from '../../../../core/services/auth.service';
-import {Escala,EscalasService} from '../../../../core/services/escalas.service';
-import {LouvorEscalado,LouvoresEscalaService} from '../../../../core/services/louvores-escala.service';
-import {PortalSnackbarService} from '../../../../core/services/portal-snackbar.service';
-import {PortalButtonComponent} from '../../../../shared/components/ui/portal-button/portal-button.component';
-import {PortalLoadingComponent} from '../../../../shared/components/ui/portal-loading/portal-loading.component';
+import {
+  Component,
+  inject,
+  OnInit
+} from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { forkJoin } from 'rxjs';
+import { jsPDF } from 'jspdf';
+
+import {
+  AuthService
+} from '../../../../core/services/auth.service';
+
+import {
+  Escala,
+  EscalasService
+} from '../../../../core/services/escalas.service';
+
+import {
+  LouvorEscalado,
+  LouvoresEscalaService
+} from '../../../../core/services/louvores-escala.service';
+
+import {
+  PortalSnackbarService
+} from '../../../../core/services/portal-snackbar.service';
+
+import {
+  PortalButtonComponent
+} from '../../../../shared/components/ui/portal-button/portal-button.component';
+
+import {
+  PortalLoadingComponent
+} from '../../../../shared/components/ui/portal-loading/portal-loading.component';
 
 
 interface MinhaEscalaItem {
+
   escala: Escala;
+
   funcoes: string[];
+
   louvores: LouvorEscalado[];
+
+}
+
+
+interface MesEscalaOption {
+
+  id: string;
+
+  nome: string;
+
 }
 
 
 @Component({
   selector: 'app-minha-escala',
+
   standalone: true,
+
   imports: [
+    FormsModule,
     PortalButtonComponent,
     PortalLoadingComponent
   ],
+
   templateUrl: './minha-escala.component.html',
+
   styleUrl: './minha-escala.component.scss'
 })
 export class MinhaEscalaComponent
@@ -50,12 +94,126 @@ export class MinhaEscalaComponent
 
   gerandoPdf = false;
 
-  escalas:
-    MinhaEscalaItem[] = [];
+  escalas: MinhaEscalaItem[] = [];
+
+  mesesOpcoes: MesEscalaOption[] = [];
+
+  mesSelecionado =
+    this.obterDataHoje().slice(0, 7);
 
 
   ngOnInit(): void {
+
     this.carregarMinhaEscala();
+
+  }
+
+
+  get escalasFiltradas(): MinhaEscalaItem[] {
+
+    return this.escalas
+
+      .filter(
+        item =>
+          item.escala.data.slice(0, 7) ===
+          this.mesSelecionado
+      )
+
+      .sort(
+        (a, b) =>
+          a.escala.data.localeCompare(
+            b.escala.data
+          )
+      );
+
+  }
+
+
+  get nomeMesSelecionado(): string {
+
+    return this.formatarMes(
+      this.mesSelecionado
+    );
+
+  }
+
+
+  private formatarMes(
+    mes: string
+  ): string {
+
+    const [ano, numeroMes] =
+      mes.split('-').map(Number);
+
+    const data =
+      new Date(ano, numeroMes - 1, 1);
+
+    const nome =
+      data.toLocaleDateString(
+        'pt-BR',
+        {
+          month: 'long',
+          year: 'numeric'
+        }
+      );
+
+    return nome.charAt(0).toUpperCase()
+      + nome.slice(1);
+
+  }
+
+
+  private prepararMeses(): void {
+
+    const mesAtual =
+      this.obterDataHoje().slice(0, 7);
+
+    const meses = new Set<string>();
+
+    meses.add(mesAtual);
+
+    this.escalas.forEach(
+      item => {
+
+        meses.add(
+          item.escala.data.slice(0, 7)
+        );
+
+      }
+    );
+
+    this.mesesOpcoes =
+      Array.from(meses)
+
+        .sort(
+          (a, b) =>
+            a.localeCompare(b)
+        )
+
+        .map(
+          mes => ({
+            id: mes,
+            nome: this.formatarMes(mes)
+          })
+        );
+
+    if (
+      !meses.has(this.mesSelecionado)
+    ) {
+
+      this.mesSelecionado = mesAtual;
+
+    }
+
+  }
+
+
+  selecionarMes(
+    mes: string
+  ): void {
+
+    this.mesSelecionado = mes;
+
   }
 
 
@@ -64,7 +222,6 @@ export class MinhaEscalaComponent
     const usuario =
       this.authService.obterUsuario();
 
-
     if (!usuario?.id) {
 
       this.snackbar.error(
@@ -72,6 +229,7 @@ export class MinhaEscalaComponent
       );
 
       return;
+
     }
 
 
@@ -127,26 +285,29 @@ export class MinhaEscalaComponent
 
             this.escalas = [];
 
+            this.prepararMeses();
+
             this.carregando = false;
 
             return;
+
           }
 
 
           const requisicoes =
             minhasEscalas.map(
+
               item =>
                 this.louvoresEscalaService
                   .buscarPorData(
                     item.escala.data_id,
                     'Louvor'
                   )
+
             );
 
 
-          forkJoin(
-            requisicoes
-          )
+          forkJoin(requisicoes)
             .subscribe({
 
               next:
@@ -154,16 +315,11 @@ export class MinhaEscalaComponent
 
                   this.escalas =
                     minhasEscalas.map(
-                      (
-                        item,
-                        indice
-                      ) => {
+
+                      (item, indice) => {
 
                         const resposta =
-                          respostasLouvores[
-                            indice
-                          ];
-
+                          respostasLouvores[indice];
 
                         return {
 
@@ -181,28 +337,29 @@ export class MinhaEscalaComponent
                         };
 
                       }
+
                     );
 
 
-                  this.carregando =
-                    false;
+                  this.prepararMeses();
+
+                  this.carregando = false;
+
                 },
 
 
               error: erro => {
 
-                this.carregando =
-                  false;
-
+                this.carregando = false;
 
                 const mensagem =
                   erro?.error?.message ??
                   'Não foi possível carregar os louvores das escalas.';
 
-
                 this.snackbar.error(
                   mensagem
                 );
+
               }
 
             });
@@ -212,21 +369,20 @@ export class MinhaEscalaComponent
 
         error: erro => {
 
-          this.carregando =
-            false;
-
+          this.carregando = false;
 
           const mensagem =
             erro?.error?.message ??
             'Não foi possível carregar sua escala.';
 
-
           this.snackbar.error(
             mensagem
           );
+
         }
 
       });
+
   }
 
 
@@ -240,18 +396,22 @@ export class MinhaEscalaComponent
     )
 
       .filter(
+
         ([, integrantes]) =>
+
           integrantes.some(
             integrante =>
               integrante.id ===
               integranteId
           )
+
       )
 
       .map(
         ([nomeFuncao]) =>
           nomeFuncao
       );
+
   }
 
 
@@ -260,30 +420,21 @@ export class MinhaEscalaComponent
     const hoje =
       new Date();
 
-
     const ano =
       hoje.getFullYear();
-
 
     const mes =
       String(
         hoje.getMonth() + 1
-      ).padStart(
-        2,
-        '0'
-      );
-
+      ).padStart(2, '0');
 
     const dia =
       String(
         hoje.getDate()
-      ).padStart(
-        2,
-        '0'
-      );
-
+      ).padStart(2, '0');
 
     return `${ano}-${mes}-${dia}`;
+
   }
 
 
@@ -297,8 +448,8 @@ export class MinhaEscalaComponent
       dia
     ] = data.split('-');
 
-
     return `${dia}/${mes}/${ano}`;
+
   }
 
 
@@ -309,16 +460,22 @@ export class MinhaEscalaComponent
     return this.formatarData(
       escala.data
     );
+
   }
 
 
   baixarPdf(): void {
 
+    const escalasMes =
+      this.escalasFiltradas;
+
     if (
-      this.escalas.length === 0 ||
+      escalasMes.length === 0 ||
       this.gerandoPdf
     ) {
+
       return;
+
     }
 
 
@@ -331,10 +488,8 @@ export class MinhaEscalaComponent
         this.authService
           .obterUsuario();
 
-
       const doc =
         new jsPDF();
-
 
       let y = 20;
 
@@ -344,11 +499,7 @@ export class MinhaEscalaComponent
         'bold'
       );
 
-
-      doc.setFontSize(
-        18
-      );
-
+      doc.setFontSize(18);
 
       doc.text(
         'Minha Escala - Ministério de Louvor',
@@ -365,11 +516,7 @@ export class MinhaEscalaComponent
         'normal'
       );
 
-
-      doc.setFontSize(
-        11
-      );
-
+      doc.setFontSize(11);
 
       doc.text(
         `Integrante: ${usuario?.nome ?? ''}`,
@@ -378,22 +525,29 @@ export class MinhaEscalaComponent
       );
 
 
+      y += 7;
+
+
+      doc.text(
+        `Mês: ${this.nomeMesSelecionado}`,
+        14,
+        y
+      );
+
+
       y += 12;
 
 
-      this.escalas.forEach(
-        (
-          item,
-          indice
-        ) => {
+      escalasMes.forEach(
 
-          if (
-            y > 250
-          ) {
+        (item, indice) => {
+
+          if (y > 250) {
 
             doc.addPage();
 
             y = 20;
+
           }
 
 
@@ -402,11 +556,7 @@ export class MinhaEscalaComponent
             'bold'
           );
 
-
-          doc.setFontSize(
-            14
-          );
-
+          doc.setFontSize(14);
 
           doc.text(
             this.formatarData(
@@ -425,11 +575,7 @@ export class MinhaEscalaComponent
             'normal'
           );
 
-
-          doc.setFontSize(
-            11
-          );
-
+          doc.setFontSize(11);
 
           doc.text(
             `Função(ões): ${item.funcoes.join(', ')}`,
@@ -445,7 +591,6 @@ export class MinhaEscalaComponent
             'helvetica',
             'bold'
           );
-
 
           doc.text(
             'Louvores:',
@@ -470,13 +615,11 @@ export class MinhaEscalaComponent
             const mensagem =
               'Nenhum louvor escalado para esta data até o momento.';
 
-
             const linhas =
               doc.splitTextToSize(
                 mensagem,
                 175
               );
-
 
             doc.text(
               linhas,
@@ -484,31 +627,28 @@ export class MinhaEscalaComponent
               y
             );
 
-
-            y +=
-              linhas.length * 6;
+            y += linhas.length * 6;
 
           } else {
 
             item.louvores.forEach(
-              (
-                louvor,
-                louvorIndice
-              ) => {
 
-                if (
-                  y > 270
-                ) {
+              (louvor, louvorIndice) => {
+
+                if (y > 270) {
 
                   doc.addPage();
 
                   y = 20;
+
                 }
 
 
                 const tom =
                   louvor.tom
+
                     ? ` - Tom: ${louvor.tom}`
+
                     : '';
 
 
@@ -530,27 +670,22 @@ export class MinhaEscalaComponent
                 );
 
 
-                y +=
-                  linhas.length * 6;
+                y += linhas.length * 6;
 
               }
+
             );
 
           }
 
 
           if (
-            indice <
-            this.escalas.length - 1
+            indice < escalasMes.length - 1
           ) {
 
             y += 6;
 
-
-            doc.setDrawColor(
-              220
-            );
-
+            doc.setDrawColor(220);
 
             doc.line(
               14,
@@ -559,16 +694,17 @@ export class MinhaEscalaComponent
               y
             );
 
-
             y += 10;
+
           }
 
         }
+
       );
 
 
       doc.save(
-        'minha-escala-louvor.pdf'
+        `minha-escala-louvor-${this.mesSelecionado}.pdf`
       );
 
 
@@ -583,15 +719,14 @@ export class MinhaEscalaComponent
         erro
       );
 
-
       this.snackbar.error(
         'Não foi possível gerar o PDF da sua escala.'
       );
 
     } finally {
 
-      this.gerandoPdf =
-        false;
+      this.gerandoPdf = false;
+
     }
 
   }

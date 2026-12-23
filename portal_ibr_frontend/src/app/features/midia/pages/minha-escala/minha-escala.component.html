@@ -2,16 +2,13 @@
   <section class="minha-escala-container">
 
     <div>
-
       <app-portal-button
         variant="text"
         icon="arrow_back"
         (buttonClick)="voltar()">
         Voltar
       </app-portal-button>
-
     </div>
-
 
     <header class="minha-escala-header">
 
@@ -24,12 +21,11 @@
       </h1>
 
       <p>
-        Confira suas próximas escalas
-        e funções no Ministério de Mídia.
+        Selecione o mês e confira suas próximas
+        escalas e funções no Ministério de Mídia.
       </p>
 
     </header>
-
 
     @if (carregando) {
 
@@ -39,50 +35,80 @@
 
     } @else {
 
-      @if (escalas.length === 0) {
+      <!-- FILTRO MENSAL -->
 
-        <section class="minha-escala-vazia">
+      <section class="filtro-mes">
 
-          <span class="material-icons">
-            event_busy
-          </span>
+        <div class="filtro-mes__campo">
 
-          <div>
+          <label for="mesSelecionado">
+            Selecione o mês
+          </label>
 
-            <strong>
-              Nenhuma escala encontrada
-            </strong>
+          <select
+            id="mesSelecionado"
+            [(ngModel)]="mesSelecionado">
 
-            <p>
-              Você não possui próximas escalas
-              no Ministério de Mídia.
-            </p>
+            @for (
+              mes of mesesOpcoes;
+              track mes
+            ) {
 
-          </div>
-
-        </section>
-
-      } @else {
-
-        <div class="minha-escala-acoes">
-
-          <app-portal-button
-            variant="primary"
-            icon="download"
-            [disabled]="gerandoPdf"
-            (buttonClick)="baixarPdf()">
-
-            @if (gerandoPdf) {
-
-              Gerando PDF...
-
-            } @else {
-
-              Baixar Escala da Mídia
+              <option [value]="mes">
+                {{ formatarMes(mes) }}
+              </option>
 
             }
 
-          </app-portal-button>
+          </select>
+
+        </div>
+
+        <div class="filtro-mes__resumo">
+
+          <strong>
+            {{ escalasFiltradas.length }}
+          </strong>
+
+          <span>
+            Minhas escalas na Mídia
+          </span>
+
+        </div>
+
+      </section>
+
+
+      <!-- DOWNLOAD DOS PDFs -->
+
+      @if (
+        escalasFiltradas.length > 0 ||
+        podeBaixarEscalaCompleta
+      ) {
+
+        <div class="minha-escala-acoes">
+
+          @if (escalasFiltradas.length > 0) {
+
+            <app-portal-button
+              variant="primary"
+              icon="download"
+              [disabled]="gerandoPdf"
+              (buttonClick)="baixarPdf()">
+
+              @if (gerandoPdf) {
+
+                Gerando PDF...
+
+              } @else {
+
+                Baixar Escala da Mídia
+
+              }
+
+            </app-portal-button>
+
+          }
 
 
           @if (podeBaixarEscalaCompleta) {
@@ -109,16 +135,47 @@
 
         </div>
 
+      }
+
+
+      <!-- NENHUMA ESCALA NO MÊS -->
+
+      @if (escalasFiltradas.length === 0) {
+
+        <section class="minha-escala-vazia">
+
+          <span class="material-icons">
+            event_busy
+          </span>
+
+          <div>
+
+            <strong>
+              Nenhuma escala encontrada
+            </strong>
+
+            <p>
+              Você não possui próximas escalas
+              no Ministério de Mídia para
+              o mês selecionado.
+            </p>
+
+          </div>
+
+        </section>
+
+      } @else {
+
+        <!-- LISTAGEM DAS ESCALAS -->
 
         <section class="minha-escala-lista">
 
           @for (
-            item of escalas;
+            item of escalasFiltradas;
             track item.escala._id
           ) {
 
             <article class="escala-card">
-
 
               <div class="escala-card-header">
 
@@ -131,11 +188,7 @@
                   <div>
 
                     <strong>
-                      {{
-                        formatarData(
-                          item.escala.data
-                        )
-                      }}
+                      {{ formatarData(item.escala.data) }}
                     </strong>
 
                     <span>

@@ -52,21 +52,112 @@
   }
 }
 
- .minha-escala-acoes {
-    display: flex;
-    justify-content: flex-end;
-    gap: variables.$space-3;
+
+/* FILTRO MENSAL */
+
+.filtro-mes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: variables.$space-5;
+
+  padding: variables.$space-5;
+
+  border: 1px solid variables.$border-light;
+  border-radius: variables.$radius-large;
+
+  background: variables.$surface;
+
+  box-shadow: variables.$shadow-small;
+}
+
+.filtro-mes__campo {
+  width: 100%;
+  max-width: 360px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: variables.$space-2;
+
+  label {
+    color: variables.$text-primary;
+    font-size: variables.$font-size-sm;
+    font-weight: variables.$font-weight-semibold;
   }
+
+  select {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-height: 46px;
+
+    padding: 12px 14px;
+
+    border: 1px solid variables.$border-light;
+    border-radius: variables.$radius-medium;
+
+    background: variables.$surface;
+    color: variables.$text-primary;
+
+    font: inherit;
+
+    outline: none;
+    cursor: pointer;
+
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: variables.$primary;
+    }
+  }
+}
+
+.filtro-mes__resumo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  gap: variables.$space-1;
+
+  strong {
+    color: variables.$primary;
+    font-size: 28px;
+    font-weight: variables.$font-weight-bold;
+  }
+
+  span {
+    color: variables.$text-secondary;
+    font-size: variables.$font-size-sm;
+  }
+}
+
+
+/* AÇÕES DE DOWNLOAD */
+
+.minha-escala-acoes {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: variables.$space-3;
+}
+
+
+/* ESTADO VAZIO */
 
 .minha-escala-vazia {
   padding: variables.$space-5;
 
   display: flex;
   align-items: flex-start;
+
   gap: variables.$space-3;
 
   border: 1px solid variables.$border;
   border-radius: variables.$radius-large;
+
   background: variables.$surface;
 
   .material-icons {
@@ -78,6 +169,7 @@
   > div {
     display: flex;
     flex-direction: column;
+
     gap: variables.$space-1;
   }
 
@@ -96,9 +188,13 @@
   }
 }
 
+
+/* LISTAGEM DAS ESCALAS */
+
 .minha-escala-lista {
   display: flex;
   flex-direction: column;
+
   gap: variables.$space-5;
 }
 
@@ -107,7 +203,9 @@
 
   border: 1px solid variables.$border-light;
   border-radius: variables.$radius-large;
+
   background: variables.$surface;
+
   box-shadow: variables.$shadow-small;
 }
 
@@ -126,6 +224,7 @@
 .escala-data {
   display: flex;
   align-items: center;
+
   gap: variables.$space-3;
 
   > .material-icons {
@@ -138,6 +237,7 @@
   > div {
     display: flex;
     flex-direction: column;
+
     gap: variables.$space-1;
   }
 
@@ -160,12 +260,14 @@
 .escala-bloco {
   display: flex;
   flex-direction: column;
+
   gap: variables.$space-3;
 }
 
 .escala-bloco-header {
   display: flex;
   align-items: center;
+
   gap: variables.$space-2;
 
   .material-icons {
@@ -185,6 +287,7 @@
 .funcoes-lista {
   display: flex;
   flex-wrap: wrap;
+
   gap: variables.$space-2;
 }
 
@@ -194,12 +297,16 @@
     variables.$space-3;
 
   border-radius: variables.$radius-pill;
+
   background: variables.$primary-soft;
 
   color: variables.$primary;
   font-size: variables.$font-size-sm;
   font-weight: variables.$font-weight-semibold;
 }
+
+
+/* RESPONSIVIDADE */
 
 @media (max-width: 600px) {
 
@@ -219,7 +326,26 @@
 
   }
 
+  .filtro-mes {
+    flex-direction: column;
+    align-items: stretch;
 
+    padding: variables.$space-4;
+
+    gap: variables.$space-4;
+  }
+
+  .filtro-mes__campo {
+    max-width: none;
+  }
+
+  .filtro-mes__resumo {
+    align-items: flex-start;
+
+    strong {
+      font-size: 24px;
+    }
+  }
 
   .minha-escala-acoes {
     flex-direction: column;

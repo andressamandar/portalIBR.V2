@@ -1,14 +1,19 @@
 <main class="minha-escala-page">
+
   <section class="minha-escala-container">
 
     <div>
+
       <app-portal-button
         variant="text"
         icon="arrow_back"
-        (buttonClick)="voltar()">
+        (buttonClick)="voltar()"
+      >
         Voltar
       </app-portal-button>
+
     </div>
+
 
     <header class="minha-escala-header">
 
@@ -21,8 +26,8 @@
       </h1>
 
       <p>
-        Confira suas próximas escalas,
-        funções e louvores.
+        Selecione o mês desejado e confira
+        suas próximas escalas, funções e louvores.
       </p>
 
     </header>
@@ -31,7 +36,8 @@
     @if (carregando) {
 
       <app-portal-loading
-        message="Carregando sua escala...">
+        message="Carregando sua escala..."
+      >
       </app-portal-loading>
 
     } @else {
@@ -61,179 +67,279 @@
 
       } @else {
 
-        <div class="minha-escala-acoes">
+        <!-- FILTRO DE MÊS -->
 
-          <app-portal-button
-            variant="primary"
-            icon="download"
-            [disabled]="gerandoPdf"
-            (buttonClick)="baixarPdf()">
+        <section class="filtro-mes">
 
-            @if (gerandoPdf) {
-              Gerando PDF...
-            } @else {
-              Baixar Minha Escala
-            }
+          <div class="filtro-mes__campo">
 
-          </app-portal-button>
+            <label for="mes-escala">
+              Selecione o mês
+            </label>
 
-        </div>
+            <select
+              id="mes-escala"
+              [ngModel]="mesSelecionado"
+              (ngModelChange)="selecionarMes($event)"
+            >
+
+              @for (
+                mes of mesesOpcoes;
+                track mes.id
+              ) {
+
+                <option [value]="mes.id">
+
+                  {{ mes.nome }}
+
+                </option>
+
+              }
+
+            </select>
+
+          </div>
 
 
-        <section class="minha-escala-lista">
+          <div class="filtro-mes__resumo">
 
-          @for (
-            item of escalas;
-            track item.escala._id
-          ) {
+            <strong>
 
-            <article class="escala-card">
+              {{ escalasFiltradas.length }}
 
-              <div class="escala-card-header">
+            </strong>
 
-                <div class="escala-data">
+            <span>
+              Minhas escalas no mês
+            </span>
 
-                  <span class="material-icons">
-                    event
-                  </span>
+          </div>
 
-                  <div>
+        </section>
 
-                    <strong>
-                      {{ formatarData(item.escala.data) }}
-                    </strong>
+
+        @if (escalasFiltradas.length === 0) {
+
+          <section class="minha-escala-vazia">
+
+            <span class="material-icons">
+              event_busy
+            </span>
+
+            <div>
+
+              <strong>
+                Nenhuma escala neste mês
+              </strong>
+
+              <p>
+                Você não possui próximas escalas
+                no mês selecionado.
+              </p>
+
+            </div>
+
+          </section>
+
+        } @else {
+
+          <div class="minha-escala-acoes">
+
+            <app-portal-button
+              variant="primary"
+              icon="download"
+              [disabled]="gerandoPdf"
+              (buttonClick)="baixarPdf()"
+            >
+
+              @if (gerandoPdf) {
+
+                Gerando PDF...
+
+              } @else {
+
+                Baixar Minha Escala
+
+              }
+
+            </app-portal-button>
+
+          </div>
+
+
+          <section class="minha-escala-lista">
+
+            @for (
+              item of escalasFiltradas;
+              track item.escala._id
+            ) {
+
+              <article class="escala-card">
+
+                <div class="escala-card-header">
+
+                  <div class="escala-data">
+
+                    <span class="material-icons">
+                      event
+                    </span>
+
+                    <div>
+
+                      <strong>
+
+                        {{ formatarData(item.escala.data) }}
+
+                      </strong>
+
+                    </div>
 
                   </div>
 
                 </div>
 
-              </div>
 
+                <div class="escala-conteudo">
 
-              <div class="escala-conteudo">
+                  <!-- FUNÇÕES -->
 
-                <!-- FUNÇÕES -->
-                <section class="escala-bloco">
+                  <section class="escala-bloco">
 
-                  <div class="escala-bloco-header">
+                    <div class="escala-bloco-header">
 
-                    <span class="material-icons">
-                      person_pin
-                    </span>
-
-                    <h2>
-                      Minha Função
-                    </h2>
-
-                  </div>
-
-
-                  <div class="funcoes-lista">
-
-                    @for (
-                      funcao of item.funcoes;
-                      track funcao
-                    ) {
-
-                      <span class="funcao-badge">
-                        {{ funcao }}
+                      <span class="material-icons">
+                        person_pin
                       </span>
 
-                    }
-
-                  </div>
-
-                </section>
-
-
-                <!-- LOUVORES -->
-                <section class="escala-bloco">
-
-                  <div class="escala-bloco-header">
-
-                    <span class="material-icons">
-                      music_note
-                    </span>
-
-                    <h2>
-                      Louvores
-                    </h2>
-
-                  </div>
-
-
-                  @if (item.louvores.length === 0) {
-
-                    <div class="louvores-vazio">
-
-                      Nenhum louvor escalado para esta data
-                      até o momento.
+                      <h2>
+                        Minha Função
+                      </h2>
 
                     </div>
 
-                  } @else {
 
-                    <div class="louvores-lista">
+                    <div class="funcoes-lista">
 
                       @for (
-                        louvor of item.louvores;
-                        track louvor.louvor_id;
-                        let indice = $index
+                        funcao of item.funcoes;
+                        track funcao
                       ) {
 
-                        <div class="louvor-item">
+                        <span class="funcao-badge">
 
-                          <div class="louvor-ordem">
-                            {{ indice + 1 }}
-                          </div>
+                          {{ funcao }}
 
-                          <div class="louvor-info">
-
-                            <strong>
-                              {{ louvor.louvor }}
-                            </strong>
-
-                            <div class="louvor-meta">
-
-                              @if (louvor.categoria) {
-
-                                <span>
-                                  Categoria:
-                                  {{ louvor.categoria }}
-                                </span>
-
-                              }
-
-                              <span>
-                                Tom:
-                                {{ louvor.tom || '-' }}
-                              </span>
-
-                            </div>
-
-                          </div>
-
-                        </div>
+                        </span>
 
                       }
 
                     </div>
 
-                  }
+                  </section>
 
-                </section>
 
-              </div>
+                  <!-- LOUVORES -->
 
-            </article>
+                  <section class="escala-bloco">
 
-          }
+                    <div class="escala-bloco-header">
 
-        </section>
+                      <span class="material-icons">
+                        music_note
+                      </span>
+
+                      <h2>
+                        Louvores
+                      </h2>
+
+                    </div>
+
+
+                    @if (item.louvores.length === 0) {
+
+                      <div class="louvores-vazio">
+
+                        Nenhum louvor escalado para esta data
+                        até o momento.
+
+                      </div>
+
+                    } @else {
+
+                      <div class="louvores-lista">
+
+                        @for (
+                          louvor of item.louvores;
+                          track louvor.louvor_id;
+                          let indice = $index
+                        ) {
+
+                          <div class="louvor-item">
+
+                            <div class="louvor-ordem">
+
+                              {{ indice + 1 }}
+
+                            </div>
+
+
+                            <div class="louvor-info">
+
+                              <strong>
+
+                                {{ louvor.louvor }}
+
+                              </strong>
+
+
+                              <div class="louvor-meta">
+
+                                @if (louvor.categoria) {
+
+                                  <span>
+
+                                    Categoria:
+                                    {{ louvor.categoria }}
+
+                                  </span>
+
+                                }
+
+                                <span>
+
+                                  Tom:
+                                  {{ louvor.tom || '-' }}
+
+                                </span>
+
+                              </div>
+
+                            </div>
+
+                          </div>
+
+                        }
+
+                      </div>
+
+                    }
+
+                  </section>
+
+                </div>
+
+              </article>
+
+            }
+
+          </section>
+
+        }
 
       }
 
     }
 
   </section>
+
 </main>

@@ -398,7 +398,7 @@ export const routes: Routes = [
 
 
       // ---------------------------------
-      // Louvores
+      // Louvores - Menu
       // ---------------------------------
 
       {
@@ -406,10 +406,44 @@ export const routes: Routes = [
 
         loadComponent: () =>
           import(
+            './features/louvor/pages/louvores/louvores.component'
+          ).then(
+            component =>
+              component.LouvoresComponent
+          )
+      },
+
+
+      // ---------------------------------
+      // Louvores por Escala
+      // ---------------------------------
+
+      {
+        path: 'louvores/escala',
+
+        loadComponent: () =>
+          import(
             './features/louvor/pages/escalar-louvores/escalar-louvores.component'
           ).then(
             component =>
               component.EscalarLouvoresComponent
+          )
+      },
+
+
+      // ---------------------------------
+      // Playlist de Louvores
+      // ---------------------------------
+
+      {
+        path: 'louvores/playlist',
+
+        loadComponent: () =>
+          import(
+            './features/louvor/pages/playlist-louvores/playlist-louvores.component'
+          ).then(
+            component =>
+              component.PlaylistLouvoresComponent
           )
       },
 

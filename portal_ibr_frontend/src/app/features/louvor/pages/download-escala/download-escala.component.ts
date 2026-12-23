@@ -4,16 +4,11 @@ import {
   OnInit
 } from '@angular/core';
 
-import {
-  Router
-} from '@angular/router';
-
-import {
-  forkJoin
-} from 'rxjs';
+import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
 
 import jsPDF from 'jspdf';
-
 import autoTable from 'jspdf-autotable';
 
 import {
@@ -43,10 +38,17 @@ import {
 } from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
 
 
+interface MesEscalaOption {
+  id: string;
+  nome: string;
+}
+
+
 @Component({
   selector: 'app-download-escala',
   standalone: true,
   imports: [
+    FormsModule,
     PortalButtonComponent,
     PortalLoadingComponent,
     PortalEmptyStateComponent
@@ -74,20 +76,149 @@ export class DownloadEscalaComponent
 
   datas: DataEscala[] = [];
 
+  mesesOpcoes: MesEscalaOption[] = [];
+
+  mesSelecionado = this.obterMesAtual();
+
   carregando = false;
 
   gerandoPdf = false;
 
 
   ngOnInit(): void {
+
     this.carregarDados();
+
+  }
+
+
+  get escalasFiltradas(): Escala[] {
+
+    return this.escalas
+
+      .filter(
+        escala =>
+          escala.data.slice(0, 7) ===
+          this.mesSelecionado
+      )
+
+      .sort(
+        (a, b) =>
+          a.data.localeCompare(b.data)
+      );
+
+  }
+
+
+  get nomeMesSelecionado(): string {
+
+    return this.formatarMes(
+      this.mesSelecionado
+    );
+
+  }
+
+
+  private obterMesAtual(): string {
+
+    const hoje = new Date();
+
+    const ano = hoje.getFullYear();
+
+    const mes = String(
+      hoje.getMonth() + 1
+    ).padStart(2, '0');
+
+    return `${ano}-${mes}`;
+
+  }
+
+
+  private formatarMes(
+    mes: string
+  ): string {
+
+    const [ano, numeroMes] =
+      mes.split('-').map(Number);
+
+    const data =
+      new Date(ano, numeroMes - 1, 1);
+
+    const nome =
+      data.toLocaleDateString(
+        'pt-BR',
+        {
+          month: 'long',
+          year: 'numeric'
+        }
+      );
+
+    return nome.charAt(0).toUpperCase()
+      + nome.slice(1);
+
+  }
+
+
+  private prepararMeses(): void {
+
+    const meses = new Set<string>();
+
+    meses.add(
+      this.obterMesAtual()
+    );
+
+    this.escalas.forEach(
+      escala => {
+
+        meses.add(
+          escala.data.slice(0, 7)
+        );
+
+      }
+    );
+
+    this.mesesOpcoes =
+      Array.from(meses)
+
+        .sort(
+          (a, b) =>
+            a.localeCompare(b)
+        )
+
+        .map(
+          mes => ({
+            id: mes,
+            nome: this.formatarMes(mes)
+          })
+        );
+
+    if (
+      !meses.has(this.mesSelecionado)
+    ) {
+
+      this.mesSelecionado =
+        this.obterMesAtual();
+
+    }
+
+  }
+
+
+  selecionarMes(
+    mes: string
+  ): void {
+
+    this.mesSelecionado = mes;
+
   }
 
 
   private carregarDados(): void {
+
     this.carregando = true;
 
     forkJoin({
+
       escalas:
         this.escalasService.listar(
           'Louvor'
@@ -97,7 +228,9 @@ export class DownloadEscalaComponent
         this.datasService.listar(
           'Louvor'
         )
+
     }).subscribe({
+
       next: response => {
 
         this.escalas =
@@ -106,7 +239,10 @@ export class DownloadEscalaComponent
         this.datas =
           response.datas.data;
 
+        this.prepararMeses();
+
         this.carregando = false;
+
       },
 
       error: erro => {
@@ -120,8 +256,11 @@ export class DownloadEscalaComponent
         this.snackbar.error(
           mensagem
         );
+
       }
+
     });
+
   }
 
 
@@ -132,11 +271,14 @@ export class DownloadEscalaComponent
     return Object.keys(
       escala.funcoes ?? {}
     ).filter(
+
       funcao =>
         (
           escala.funcoes[funcao] ?? []
         ).length > 0
+
     );
+
   }
 
 
@@ -146,34 +288,46 @@ export class DownloadEscalaComponent
 
     const dataCadastrada =
       this.datas.find(
+
         data =>
           data._id === escala.data_id
+
       );
 
     if (!dataCadastrada) {
+
       return '';
+
     }
 
     if (
       dataCadastrada.tipo === 'Outros'
     ) {
+
       return (
         dataCadastrada.nome_evento ??
         'Evento'
       );
+
     }
 
     return dataCadastrada.tipo;
+
   }
 
 
   baixarPdf(): void {
 
+    const escalasMes =
+      this.escalasFiltradas;
+
     if (
-      this.escalas.length === 0 ||
+      escalasMes.length === 0 ||
       this.gerandoPdf
     ) {
+
       return;
+
     }
 
     this.gerandoPdf = true;
@@ -202,7 +356,7 @@ export class DownloadEscalaComponent
       pdf.setFontSize(12);
 
       pdf.text(
-        'ESCALA',
+        `ESCALA - ${this.nomeMesSelecionado.toUpperCase()}`,
         14,
         23
       );
@@ -212,7 +366,7 @@ export class DownloadEscalaComponent
 
 
       for (
-        const escala of this.escalas
+        const escala of escalasMes
       ) {
 
         const descricao =
@@ -222,7 +376,9 @@ export class DownloadEscalaComponent
 
         const tituloData =
           descricao
+
             ? `${this.formatarData(escala.data)} - ${descricao}`
+
             : this.formatarData(
                 escala.data
               );
@@ -245,23 +401,27 @@ export class DownloadEscalaComponent
           );
 
 
-        for (const funcao of funcoes) {
+        for (
+          const funcao of funcoes
+        ) {
 
           const integrantes =
-            escala.funcoes[
-              funcao
-            ]
+            escala.funcoes[funcao]
+
               .map(
                 integrante =>
                   integrante.nome
               )
+
               .join(', ');
 
           corpo.push([
             funcao,
             integrantes
           ]);
+
         }
+
       }
 
 
@@ -314,7 +474,7 @@ export class DownloadEscalaComponent
 
 
       pdf.save(
-        'escala-louvor.pdf'
+        `escala-louvor-${this.mesSelecionado}.pdf`
       );
 
       this.snackbar.success(
@@ -330,7 +490,9 @@ export class DownloadEscalaComponent
     } finally {
 
       this.gerandoPdf = false;
+
     }
+
   }
 
 
@@ -345,12 +507,16 @@ export class DownloadEscalaComponent
     ] = data.split('-');
 
     return `${dia}/${mes}/${ano}`;
+
   }
 
 
   voltar(): void {
+
     void this.router.navigate([
       '/louvor/lideranca/escala'
     ]);
+
   }
+
 }

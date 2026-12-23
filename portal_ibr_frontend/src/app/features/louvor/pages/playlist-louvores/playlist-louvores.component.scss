@@ -1,0 +1,571 @@
+@use '../../../../../theme/variables' as variables;
+
+:host {
+  display: block;
+}
+
+.playlist-page {
+  min-height: 100vh;
+  padding: variables.$space-6;
+  background: variables.$background;
+}
+
+.playlist-container {
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: variables.$space-6;
+}
+
+.playlist-header {
+  display: flex;
+  flex-direction: column;
+
+  gap: variables.$space-2;
+
+  span {
+    color: variables.$primary;
+
+    font-size: variables.$font-size-sm;
+    font-weight: variables.$font-weight-semibold;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    margin: 0;
+
+    color: variables.$text-primary;
+
+    font-size: variables.$font-size-xxl;
+    font-weight: variables.$font-weight-bold;
+
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 0;
+
+    color: variables.$text-secondary;
+
+    font-size: variables.$font-size-md;
+
+    line-height: 1.5;
+  }
+}
+
+.playlist-resumo {
+  display: flex;
+  flex-direction: column;
+
+  gap: variables.$space-5;
+
+  padding: variables.$space-5;
+
+  background: variables.$surface;
+
+  border-radius: variables.$radius-large;
+
+  box-shadow: variables.$shadow-small;
+}
+
+.playlist-total {
+  display: flex;
+  flex-direction: column;
+
+  gap: variables.$space-1;
+
+  strong {
+    color: variables.$primary;
+
+    font-size: 32px;
+    font-weight: variables.$font-weight-bold;
+  }
+
+  span {
+    color: variables.$text-secondary;
+
+    font-size: variables.$font-size-sm;
+  }
+}
+
+.playlist-pesquisa {
+  display: flex;
+  flex-direction: column;
+
+  gap: variables.$space-2;
+
+  label {
+    color: variables.$text-primary;
+
+    font-size: variables.$font-size-sm;
+    font-weight: variables.$font-weight-semibold;
+  }
+
+  input {
+    box-sizing: border-box;
+
+    width: 100%;
+    min-height: 46px;
+
+    padding: 12px 14px;
+
+    border: 1px solid #d5dce3;
+    border-radius: 8px;
+
+    background: variables.$surface;
+    color: variables.$text-primary;
+
+    font: inherit;
+
+    outline: none;
+
+    transition: border-color 0.2s;
+
+    &:focus {
+      border-color: variables.$primary;
+    }
+  }
+}
+
+.categoria-card {
+  overflow: hidden;
+
+  background: variables.$surface;
+
+  border-radius: variables.$radius-large;
+
+  box-shadow: variables.$shadow-small;
+}
+
+.categoria-header {
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: variables.$space-4;
+
+  padding: variables.$space-5;
+
+  border: none;
+
+  background: variables.$surface;
+
+  text-align: left;
+  font: inherit;
+
+  cursor: pointer;
+
+  &__titulo {
+    display: flex;
+    flex-direction: column;
+
+    gap: variables.$space-1;
+
+    h2 {
+      margin: 0;
+
+      color: variables.$primary;
+
+      font-size: variables.$font-size-xl;
+      font-weight: variables.$font-weight-bold;
+    }
+
+    span {
+      color: variables.$text-secondary;
+
+      font-size: variables.$font-size-sm;
+    }
+  }
+}
+
+.categoria-seta {
+  width: 10px;
+  height: 10px;
+
+  margin-right: 4px;
+
+  border-right: 2px solid variables.$primary;
+  border-bottom: 2px solid variables.$primary;
+
+  transform: rotate(45deg);
+
+  transition: transform 0.2s;
+
+  &--aberta {
+    transform: rotate(225deg);
+  }
+}
+
+.categoria-lista {
+  border-top: 1px solid #e5e9ed;
+}
+
+
+/* =====================================
+   ITEM DO LOUVOR
+   ===================================== */
+
+.louvor-item {
+  display: flex;
+
+  align-items: center;
+
+  gap: variables.$space-5;
+
+  padding: variables.$space-4
+    variables.$space-5;
+
+  border-bottom: 1px solid #e5e9ed;
+
+  transition: background 0.2s;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: rgba(17, 90, 138, 0.025);
+  }
+
+  &__info {
+    flex: 1;
+
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: variables.$space-1;
+
+    h3 {
+      margin: 0;
+
+      color: variables.$text-primary;
+
+      font-size: variables.$font-size-md;
+      font-weight: variables.$font-weight-semibold;
+
+      line-height: 1.4;
+
+      overflow-wrap: anywhere;
+    }
+
+    span {
+      color: variables.$text-secondary;
+
+      font-size: variables.$font-size-sm;
+    }
+  }
+
+
+  /* MINIATURA DO VÍDEO */
+
+  &__video {
+    position: relative;
+
+    flex-shrink: 0;
+
+    width: 160px;
+
+    aspect-ratio: 16 / 9;
+
+    overflow: hidden;
+
+    border-radius: 8px;
+
+    background: #151515;
+
+    iframe {
+      display: block;
+
+      width: 100%;
+      height: 100%;
+
+      border: none;
+    }
+  }
+
+
+  /* VÍDEO EM REPRODUÇÃO */
+
+  &--reproduzindo {
+    align-items: flex-start;
+
+    background: rgba(17, 90, 138, 0.035);
+
+    .louvor-item__video {
+      width: 360px;
+
+      max-width: 100%;
+
+      min-height: 200px;
+    }
+  }
+}
+
+
+/* =====================================
+   MINIATURA DO YOUTUBE
+   ===================================== */
+
+.video-thumbnail {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  padding: 0;
+
+  border: none;
+
+  background: #151515;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  img {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition: transform 0.2s;
+  }
+
+  &:hover {
+
+    img {
+      transform: scale(1.05);
+    }
+
+    .video-play {
+      background: #ff0000;
+    }
+  }
+
+  &:focus-visible {
+    outline: 3px solid variables.$primary;
+    outline-offset: -3px;
+  }
+}
+
+
+/* =====================================
+   BOTÃO PLAY
+   ===================================== */
+
+.video-play {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  width: 42px;
+  height: 30px;
+
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.78);
+
+  border-radius: 8px;
+
+  transition: background 0.2s;
+
+  &::after {
+    content: '';
+
+    width: 0;
+    height: 0;
+
+    margin-left: 3px;
+
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    border-left: 11px solid #ffffff;
+  }
+}
+
+
+/* =====================================
+   LINK DO LOUVOR
+   ===================================== */
+
+.louvor-link {
+  width: fit-content;
+
+  margin-top: 4px;
+
+  color: variables.$primary;
+
+  font-size: variables.$font-size-sm;
+  font-weight: variables.$font-weight-semibold;
+
+  text-decoration: none;
+
+  overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+
+/* =====================================
+   FECHAR VÍDEO
+   ===================================== */
+
+.video-fechar {
+  width: fit-content;
+
+  margin-top: 8px;
+
+  padding: 6px 0;
+
+  border: none;
+
+  background: transparent;
+
+  color: variables.$text-secondary;
+
+  font: inherit;
+
+  font-size: variables.$font-size-sm;
+
+  cursor: pointer;
+
+  &:hover {
+    color: variables.$primary;
+
+    text-decoration: underline;
+  }
+}
+
+
+.lista-vazia {
+  padding: variables.$space-5;
+
+  color: variables.$text-secondary;
+
+  font-size: variables.$font-size-sm;
+
+  text-align: center;
+}
+
+
+/* =====================================
+   RESPONSIVIDADE
+   ===================================== */
+
+@media (max-width: 760px) {
+
+  .playlist-page {
+    padding: variables.$space-4;
+  }
+
+  .playlist-container {
+    gap: variables.$space-5;
+  }
+
+  .playlist-header {
+
+    h1 {
+      font-size: variables.$font-size-xl;
+    }
+
+  }
+
+  .playlist-resumo {
+    padding: variables.$space-4;
+  }
+
+  .categoria-header {
+    padding: variables.$space-4;
+  }
+
+  .louvor-item {
+    padding: variables.$space-4;
+
+    gap: variables.$space-3;
+
+    &__video {
+      width: 130px;
+    }
+
+    &--reproduzindo {
+      flex-direction: column;
+
+      .louvor-item__video {
+        width: 100%;
+
+        max-width: 400px;
+
+        min-height: 200px;
+      }
+
+      .louvor-item__info {
+        width: 100%;
+      }
+    }
+  }
+
+}
+
+
+@media (max-width: 420px) {
+
+  .louvor-item {
+    gap: 10px;
+
+    padding: 12px;
+
+    &__video {
+      width: 110px;
+    }
+
+    &__info {
+
+      h3 {
+        font-size: 14px;
+      }
+
+      span {
+        font-size: 12px;
+      }
+    }
+  }
+
+  .louvor-link {
+    font-size: 12px;
+  }
+
+  .video-play {
+    width: 34px;
+    height: 25px;
+
+    &::after {
+      border-top-width: 6px;
+      border-bottom-width: 6px;
+      border-left-width: 9px;
+    }
+  }
+
+}

@@ -51,6 +51,98 @@
   }
 }
 
+
+/* =====================================
+   FILTRO DE MÊS
+   ===================================== */
+
+.filtro-mes {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+
+  gap: variables.$space-5;
+
+  padding: variables.$space-5;
+
+  border: 1px solid variables.$border-light;
+  border-radius: variables.$radius-large;
+
+  background: variables.$surface;
+
+  box-shadow: variables.$shadow-small;
+
+  &__campo {
+    display: flex;
+    flex-direction: column;
+
+    flex: 1;
+
+    max-width: 420px;
+
+    gap: variables.$space-2;
+
+    label {
+      color: variables.$text-primary;
+
+      font-size: variables.$font-size-sm;
+      font-weight: variables.$font-weight-semibold;
+    }
+
+    select {
+      box-sizing: border-box;
+
+      width: 100%;
+      min-height: 46px;
+
+      padding: 12px 14px;
+
+      border: 1px solid variables.$border;
+      border-radius: variables.$radius-medium;
+
+      background: variables.$surface;
+
+      color: variables.$text-primary;
+
+      font: inherit;
+
+      cursor: pointer;
+
+      outline: none;
+
+      &:focus {
+        border-color: variables.$primary;
+      }
+    }
+  }
+
+  &__resumo {
+    display: flex;
+    flex-direction: column;
+
+    gap: variables.$space-1;
+
+    strong {
+      color: variables.$primary;
+
+      font-size: 28px;
+      font-weight: variables.$font-weight-bold;
+    }
+
+    span {
+      color: variables.$text-secondary;
+
+      font-size: variables.$font-size-sm;
+    }
+  }
+}
+
+
+/* =====================================
+   LISTA DE ESCALAS
+   ===================================== */
+
 .escalas-lista {
   display: flex;
   flex-direction: column;
@@ -105,6 +197,7 @@
   padding: variables.$space-5;
 
   display: grid;
+
   grid-template-columns:
     repeat(2, minmax(0, 1fr));
 
@@ -155,7 +248,13 @@
   padding-bottom: variables.$space-4;
 }
 
+
+/* =====================================
+   RESPONSIVIDADE
+   ===================================== */
+
 @media (max-width: 760px) {
+
   .download-escala-page {
     padding: variables.$space-4;
   }
@@ -165,8 +264,24 @@
   }
 
   .download-escala-header {
+
     h1 {
       font-size: variables.$font-size-xl;
+    }
+
+  }
+
+  .filtro-mes {
+    flex-direction: column;
+
+    align-items: stretch;
+
+    padding: variables.$space-4;
+
+    gap: variables.$space-4;
+
+    &__campo {
+      max-width: none;
     }
   }
 
@@ -180,8 +295,11 @@
   }
 
   .download-actions {
+
     app-portal-button {
       width: 100%;
     }
+
   }
+
 }

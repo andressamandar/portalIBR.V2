@@ -1,0 +1,434 @@
+<main class="playlist-page">
+
+  <section class="playlist-container">
+
+    <div>
+
+      <app-portal-button
+        variant="text"
+        icon="arrow_back"
+        (buttonClick)="voltar()"
+      >
+        Voltar
+      </app-portal-button>
+
+    </div>
+
+
+    <header class="playlist-header">
+
+      <span>
+        Ministério de Louvor
+      </span>
+
+      <h1>
+        Playlist de Louvores
+      </h1>
+
+      <p>
+        Consulte e ouça o repertório cadastrado
+        no Ministério de Louvor.
+      </p>
+
+    </header>
+
+
+    @if (carregando) {
+
+      <app-portal-loading>
+      </app-portal-loading>
+
+    } @else if (erroCarregamento) {
+
+      <div class="lista-vazia">
+
+        Não foi possível carregar o repertório.
+
+      </div>
+
+    } @else {
+
+      <section class="playlist-resumo">
+
+        <div class="playlist-total">
+
+          <strong>
+            {{ totalLouvores }}
+          </strong>
+
+          <span>
+            Louvores cadastrados
+          </span>
+
+        </div>
+
+
+        <div class="playlist-pesquisa">
+
+          <label for="pesquisa">
+            Pesquisar louvor
+          </label>
+
+          <input
+            id="pesquisa"
+            type="search"
+            placeholder="Digite o nome do louvor..."
+            [ngModel]="pesquisa"
+            (ngModelChange)="pesquisar($event)"
+          />
+
+        </div>
+
+      </section>
+
+
+      <!-- LOUVORES AGITADOS -->
+
+      <section class="categoria-card">
+
+        <button
+          type="button"
+          class="categoria-header"
+          [attr.aria-expanded]="agitadosAberto"
+          (click)="alternarAgitados()"
+        >
+
+          <div class="categoria-header__titulo">
+
+            <h2>
+              Agitados
+            </h2>
+
+            <span>
+              {{ louvoresAgitados.length }}
+              louvores
+            </span>
+
+          </div>
+
+          <span
+            class="categoria-seta"
+            [class.categoria-seta--aberta]="agitadosAberto"
+          >
+          </span>
+
+        </button>
+
+
+        @if (agitadosAberto) {
+
+          <div class="categoria-lista">
+
+            @for (
+              louvor of louvoresAgitados;
+              track louvor._id
+            ) {
+
+              <article
+                class="louvor-item"
+                [class.louvor-item--reproduzindo]="
+                  videoAtivoId === louvor._id
+                "
+              >
+
+                @if (louvor.videoUrl) {
+
+                  <div class="louvor-item__video">
+
+                    @if (
+                      videoAtivoId === louvor._id
+                    ) {
+
+                      <iframe
+                        [src]="louvor.videoUrl"
+                        [title]="louvor.louvor"
+                        loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen
+                      >
+                      </iframe>
+
+                    } @else {
+
+                      <button
+                        type="button"
+                        class="video-thumbnail"
+                        [attr.aria-label]="
+                          'Reproduzir ' + louvor.louvor
+                        "
+                        (click)="reproduzirVideo(louvor)"
+                      >
+
+                        <img
+                          [src]="louvor.thumbnailUrl"
+                          [alt]="louvor.louvor"
+                          loading="lazy"
+                        />
+
+                        <span
+                          class="video-play"
+                          aria-hidden="true"
+                        >
+                        </span>
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                }
+
+
+                <div class="louvor-item__info">
+
+                  <h3>
+                    {{ louvor.louvor }}
+                  </h3>
+
+                  @if (louvor.tom) {
+
+                    <span>
+                      Tom: {{ louvor.tom }}
+                    </span>
+
+                  }
+
+
+                  @if (louvor.linkSeguro) {
+
+                    <a
+                      class="louvor-link"
+                      [href]="louvor.linkSeguro"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+
+                      @if (louvor.videoId) {
+
+                        Assistir no YouTube
+
+                      } @else {
+
+                        Acessar louvor
+
+                      }
+
+                    </a>
+
+                  }
+
+
+                  @if (
+                    videoAtivoId === louvor._id
+                  ) {
+
+                    <button
+                      type="button"
+                      class="video-fechar"
+                      (click)="fecharVideo()"
+                    >
+                      Fechar vídeo
+                    </button>
+
+                  }
+
+                </div>
+
+              </article>
+
+            } @empty {
+
+              <div class="lista-vazia">
+
+                Nenhum louvor encontrado.
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+
+      <!-- LOUVORES CALMOS -->
+
+      <section class="categoria-card">
+
+        <button
+          type="button"
+          class="categoria-header"
+          [attr.aria-expanded]="calmosAberto"
+          (click)="alternarCalmos()"
+        >
+
+          <div class="categoria-header__titulo">
+
+            <h2>
+              Calmos
+            </h2>
+
+            <span>
+              {{ louvoresCalmos.length }}
+              louvores
+            </span>
+
+          </div>
+
+          <span
+            class="categoria-seta"
+            [class.categoria-seta--aberta]="calmosAberto"
+          >
+          </span>
+
+        </button>
+
+
+        @if (calmosAberto) {
+
+          <div class="categoria-lista">
+
+            @for (
+              louvor of louvoresCalmos;
+              track louvor._id
+            ) {
+
+              <article
+                class="louvor-item"
+                [class.louvor-item--reproduzindo]="
+                  videoAtivoId === louvor._id
+                "
+              >
+
+                @if (louvor.videoUrl) {
+
+                  <div class="louvor-item__video">
+
+                    @if (
+                      videoAtivoId === louvor._id
+                    ) {
+
+                      <iframe
+                        [src]="louvor.videoUrl"
+                        [title]="louvor.louvor"
+                        loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allowfullscreen
+                      >
+                      </iframe>
+
+                    } @else {
+
+                      <button
+                        type="button"
+                        class="video-thumbnail"
+                        [attr.aria-label]="
+                          'Reproduzir ' + louvor.louvor
+                        "
+                        (click)="reproduzirVideo(louvor)"
+                      >
+
+                        <img
+                          [src]="louvor.thumbnailUrl"
+                          [alt]="louvor.louvor"
+                          loading="lazy"
+                        />
+
+                        <span
+                          class="video-play"
+                          aria-hidden="true"
+                        >
+                        </span>
+
+                      </button>
+
+                    }
+
+                  </div>
+
+                }
+
+
+                <div class="louvor-item__info">
+
+                  <h3>
+                    {{ louvor.louvor }}
+                  </h3>
+
+                  @if (louvor.tom) {
+
+                    <span>
+                      Tom: {{ louvor.tom }}
+                    </span>
+
+                  }
+
+
+                  @if (louvor.linkSeguro) {
+
+                    <a
+                      class="louvor-link"
+                      [href]="louvor.linkSeguro"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+
+                      @if (louvor.videoId) {
+
+                        Assistir no YouTube
+
+                      } @else {
+
+                        Acessar louvor
+
+                      }
+
+                    </a>
+
+                  }
+
+
+                  @if (
+                    videoAtivoId === louvor._id
+                  ) {
+
+                    <button
+                      type="button"
+                      class="video-fechar"
+                      (click)="fecharVideo()"
+                    >
+                      Fechar vídeo
+                    </button>
+
+                  }
+
+                </div>
+
+              </article>
+
+            } @empty {
+
+              <div class="lista-vazia">
+
+                Nenhum louvor encontrado.
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+      </section>
+
+    }
+
+  </section>
+
+</main>

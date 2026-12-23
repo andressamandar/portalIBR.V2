@@ -1246,12 +1246,9 @@ export class EscalarLouvoresComponent
 
   }
 
+voltar(): void {
 
-  voltar(): void {
-
-    if (
-      this.ehLiderancaLouvor
-    ) {
+    if (this.ehLiderancaLouvor) {
 
       void this.router.navigate([
         '/louvor/lideranca/louvores'
@@ -1263,7 +1260,7 @@ export class EscalarLouvoresComponent
 
 
     void this.router.navigate([
-      '/louvor/integrante'
+      '/louvor/integrante/louvores'
     ]);
 
   }

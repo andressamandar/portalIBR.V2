@@ -4,13 +4,11 @@ import {
   OnInit
 } from '@angular/core';
 
-import {
-  Router
-} from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
-import {
-  forkJoin
-} from 'rxjs';
+import { Router } from '@angular/router';
+
+import { forkJoin } from 'rxjs';
 
 import jsPDF from 'jspdf';
 
@@ -43,10 +41,17 @@ import {
 } from '../../../../shared/components/ui/portal-empty-state/portal-empty-state.component';
 
 
+interface MesEscalaOption {
+  id: string;
+  nome: string;
+}
+
+
 @Component({
   selector: 'app-download-escala',
   standalone: true,
   imports: [
+    FormsModule,
     PortalButtonComponent,
     PortalLoadingComponent,
     PortalEmptyStateComponent
@@ -74,20 +79,50 @@ export class DownloadEscalaComponent
 
   datas: DataEscala[] = [];
 
+  mesesOpcoes: MesEscalaOption[] = [];
+
+  mesSelecionado = '';
+
   carregando = false;
 
   gerandoPdf = false;
 
 
   ngOnInit(): void {
+
     this.carregarDados();
+
+  }
+
+
+  get escalasFiltradas(): Escala[] {
+
+    return this.escalas
+      .filter(
+        escala =>
+          escala.data.substring(0, 7) ===
+          this.mesSelecionado
+      )
+      .sort(
+        (a, b) =>
+          a.data.localeCompare(b.data)
+      );
+
+  }
+
+
+  get nomeMesSelecionado(): string {
+
+    return this.formatarMes(
+      this.mesSelecionado
+    );
+
   }
 
 
   private carregarDados(): void {
 
     this.carregando = true;
-
 
     forkJoin({
 
@@ -111,22 +146,19 @@ export class DownloadEscalaComponent
         this.datas =
           response.datas.data;
 
-        this.carregando =
-          false;
+        this.prepararMeses();
+
+        this.carregando = false;
 
       },
 
-
       error: erro => {
 
-        this.carregando =
-          false;
-
+        this.carregando = false;
 
         const mensagem =
           erro?.error?.message ??
           'Não foi possível carregar as escalas.';
-
 
         this.snackbar.error(
           mensagem
@@ -135,6 +167,117 @@ export class DownloadEscalaComponent
       }
 
     });
+
+  }
+
+
+  private prepararMeses(): void {
+
+    const meses = [
+      ...new Set(
+        this.escalas.map(
+          escala =>
+            escala.data.substring(0, 7)
+        )
+      )
+    ].sort();
+
+
+    this.mesesOpcoes =
+      meses.map(mes => ({
+
+        id: mes,
+
+        nome:
+          this.formatarMes(mes)
+
+      }));
+
+
+    const mesAtual =
+      this.obterMesAtual();
+
+
+    if (meses.includes(mesAtual)) {
+
+      this.mesSelecionado =
+        mesAtual;
+
+    } else {
+
+      this.mesSelecionado =
+        meses.find(
+          mes => mes >= mesAtual
+        )
+        ??
+        meses[meses.length - 1]
+        ??
+        '';
+
+    }
+
+  }
+
+
+  private obterMesAtual(): string {
+
+    const hoje = new Date();
+
+    const ano =
+      hoje.getFullYear();
+
+    const mes =
+      String(
+        hoje.getMonth() + 1
+      ).padStart(2, '0');
+
+    return `${ano}-${mes}`;
+
+  }
+
+
+  private formatarMes(
+    mes: string
+  ): string {
+
+    if (!mes) {
+
+      return '';
+
+    }
+
+    const [ano, numeroMes] =
+      mes.split('-');
+
+    const data = new Date(
+      Number(ano),
+      Number(numeroMes) - 1,
+      1
+    );
+
+    const nome =
+      data.toLocaleDateString(
+        'pt-BR',
+        {
+          month: 'long',
+          year: 'numeric'
+        }
+      );
+
+    return (
+      nome.charAt(0).toUpperCase()
+      +
+      nome.slice(1)
+    );
+
+  }
+
+
+  selecionarMes(
+    mes: string
+  ): void {
+
+    this.mesSelecionado = mes;
 
   }
 
@@ -166,11 +309,11 @@ export class DownloadEscalaComponent
           escala.data_id
       );
 
-
     if (!dataCadastrada) {
-      return '';
-    }
 
+      return '';
+
+    }
 
     if (
       dataCadastrada.tipo === 'Outros'
@@ -183,7 +326,6 @@ export class DownloadEscalaComponent
 
     }
 
-
     return dataCadastrada.tipo;
 
   }
@@ -191,11 +333,16 @@ export class DownloadEscalaComponent
 
   baixarPdf(): void {
 
+    const escalasMes =
+      this.escalasFiltradas;
+
     if (
-      this.escalas.length === 0 ||
+      escalasMes.length === 0 ||
       this.gerandoPdf
     ) {
+
       return;
+
     }
 
 
@@ -204,12 +351,15 @@ export class DownloadEscalaComponent
 
     try {
 
-      const pdf =
-        new jsPDF({
-          orientation: 'portrait',
-          unit: 'mm',
-          format: 'a4'
-        });
+      const pdf = new jsPDF({
+
+        orientation: 'portrait',
+
+        unit: 'mm',
+
+        format: 'a4'
+
+      });
 
 
       pdf.setFont(
@@ -229,7 +379,7 @@ export class DownloadEscalaComponent
       pdf.setFontSize(12);
 
       pdf.text(
-        'ESCALA',
+        `ESCALA - ${this.nomeMesSelecionado.toUpperCase()}`,
         14,
         23
       );
@@ -239,8 +389,7 @@ export class DownloadEscalaComponent
 
 
       for (
-        const escala
-        of this.escalas
+        const escala of escalasMes
       ) {
 
         const descricao =
@@ -251,25 +400,26 @@ export class DownloadEscalaComponent
 
         const tituloData =
           descricao
+
             ? `${this.formatarData(escala.data)} - ${descricao}`
+
             : this.formatarData(
                 escala.data
               );
 
 
         corpo.push([
-          {
-            content:
-              tituloData,
 
-            colSpan:
-              2,
+          {
+            content: tituloData,
+
+            colSpan: 2,
 
             styles: {
-              fontStyle:
-                'bold'
+              fontStyle: 'bold'
             }
           }
+
         ]);
 
 
@@ -280,14 +430,11 @@ export class DownloadEscalaComponent
 
 
         for (
-          const funcao
-          of funcoes
+          const funcao of funcoes
         ) {
 
           const integrantes =
-            escala.funcoes[
-              funcao
-            ]
+            escala.funcoes[funcao]
               .map(
                 integrante =>
                   integrante.nome
@@ -296,8 +443,11 @@ export class DownloadEscalaComponent
 
 
           corpo.push([
+
             funcao,
+
             integrantes
+
           ]);
 
         }
@@ -306,8 +456,11 @@ export class DownloadEscalaComponent
 
 
       autoTable(
+
         pdf,
+
         {
+
           startY: 30,
 
           head: [
@@ -317,69 +470,68 @@ export class DownloadEscalaComponent
             ]
           ],
 
-          body:
-            corpo,
+          body: corpo,
 
-          theme:
-            'grid',
+          theme: 'grid',
 
           styles: {
-            font:
-              'helvetica',
 
-            fontSize:
-              9,
+            font: 'helvetica',
 
-            cellPadding:
-              3,
+            fontSize: 9,
 
-            valign:
-              'middle'
+            cellPadding: 3,
+
+            valign: 'middle'
+
           },
 
           headStyles: {
+
             fillColor: [
               17,
               90,
               138
             ],
 
-            textColor:
-              255,
+            textColor: 255,
 
-            fontStyle:
-              'bold'
+            fontStyle: 'bold'
+
           },
 
           columnStyles: {
+
             0: {
-              cellWidth:
-                48
+              cellWidth: 48
             }
+
           },
 
           margin: {
-            left:
-              14,
 
-            right:
-              14,
+            left: 14,
 
-            bottom:
-              14
+            right: 14,
+
+            bottom: 14
+
           }
+
         }
+
       );
 
 
       pdf.save(
-        'escala-midia.pdf'
+        `escala-midia-${this.mesSelecionado}.pdf`
       );
 
 
       this.snackbar.success(
         'Escala gerada com sucesso.'
       );
+
 
     } catch {
 
@@ -389,8 +541,7 @@ export class DownloadEscalaComponent
 
     } finally {
 
-      this.gerandoPdf =
-        false;
+      this.gerandoPdf = false;
 
     }
 
@@ -405,9 +556,7 @@ export class DownloadEscalaComponent
       ano,
       mes,
       dia
-    ] =
-      data.split('-');
-
+    ] = data.split('-');
 
     return `${dia}/${mes}/${ano}`;
 

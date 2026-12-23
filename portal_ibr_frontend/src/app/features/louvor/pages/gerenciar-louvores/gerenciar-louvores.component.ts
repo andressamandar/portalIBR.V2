@@ -240,13 +240,17 @@ export class GerenciarLouvoresComponent
   ): string {
 
     return texto
+
       .trim()
+
       .toLocaleLowerCase(
         'pt-BR'
       )
+
       .normalize(
         'NFD'
       )
+
       .replace(
         /[\u0300-\u036f]/g,
         ''
@@ -262,7 +266,9 @@ export class GerenciarLouvoresComponent
 
 
     this.louvoresService
+
       .listar()
+
       .subscribe({
 
         next: response => {
@@ -356,7 +362,9 @@ export class GerenciarLouvoresComponent
 
 
     dialogRef
+
       .afterClosed()
+
       .subscribe(
         confirmado => {
 
@@ -370,21 +378,32 @@ export class GerenciarLouvoresComponent
 
 
           this.louvoresService
+
             .excluir(
               louvor._id
             )
+
             .subscribe({
 
               next: response => {
+
+                // Remove somente o louvor excluído
+                // da lista que já está carregada.
+                // Evita reconstruir toda a tela
+                // e perder a posição da rolagem.
+
+                this.louvores =
+                  this.louvores.filter(
+                    item =>
+                      item._id !== louvor._id
+                  );
+
 
                 this.snackbar.success(
                   response.message
                   ??
                   'Louvor excluído com sucesso.'
                 );
-
-
-                this.carregarLouvores();
 
               },
 

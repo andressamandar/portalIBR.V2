@@ -1,4 +1,5 @@
 <main class="download-escala-page">
+
   <section class="download-escala-container">
 
     <div>
@@ -6,7 +7,8 @@
       <app-portal-button
         variant="text"
         icon="arrow_back"
-        (buttonClick)="voltar()">
+        (buttonClick)="voltar()"
+      >
         Voltar
       </app-portal-button>
 
@@ -24,8 +26,8 @@
       </h1>
 
       <p>
-        Visualize as escalas criadas antes
-        de gerar o arquivo em PDF.
+        Selecione o mês e visualize as escalas
+        antes de gerar o arquivo em PDF.
       </p>
 
     </header>
@@ -34,7 +36,8 @@
     @if (carregando) {
 
       <app-portal-loading
-        message="Carregando escalas...">
+        message="Carregando escalas..."
+      >
       </app-portal-loading>
 
     } @else if (escalas.length === 0) {
@@ -42,104 +45,165 @@
       <app-portal-empty-state
         icon="event_busy"
         title="Nenhuma escala criada"
-        message="Ainda não existem escalas do Ministério de Mídia para exibir.">
+        message="Ainda não existem escalas do Ministério de Mídia para exibir."
+      >
       </app-portal-empty-state>
 
     } @else {
 
-      <section class="escalas-lista">
+      <!-- FILTRO MENSAL -->
 
-        @for (
-          escala of escalas;
-          track escala._id
-        ) {
+      <section class="filtro-mes">
 
-          <article class="escala-card">
+        <div class="filtro-mes__campo">
 
-            <header class="escala-card-header">
+          <label for="mesSelecionado">
+            Selecione o mês
+          </label>
 
-              <div class="escala-data">
+          <select
+            id="mesSelecionado"
+            [ngModel]="mesSelecionado"
+            (ngModelChange)="selecionarMes($event)"
+          >
 
-                <span class="material-icons">
-                  event
-                </span>
+            @for (
+              mes of mesesOpcoes;
+              track mes.id
+            ) {
+
+              <option [value]="mes.id">
+                {{ mes.nome }}
+              </option>
+
+            }
+
+          </select>
+
+        </div>
 
 
-                <div>
+        <div class="filtro-mes__resumo">
 
-                  <strong>
-                    {{ formatarData(escala.data) }}
-                  </strong>
+          <strong>
+            {{ escalasFiltradas.length }}
+          </strong>
 
-                  <span>
-                    Escala do Ministério de Mídia
+          <span>
+            Escalas no mês selecionado
+          </span>
+
+        </div>
+
+      </section>
+
+
+      @if (escalasFiltradas.length === 0) {
+
+        <app-portal-empty-state
+          icon="event_busy"
+          title="Nenhuma escala encontrada"
+          message="Não existem escalas para o mês selecionado."
+        >
+        </app-portal-empty-state>
+
+      } @else {
+
+        <section class="escalas-lista">
+
+          @for (
+            escala of escalasFiltradas;
+            track escala._id
+          ) {
+
+            <article class="escala-card">
+
+              <header class="escala-card-header">
+
+                <div class="escala-data">
+
+                  <span class="material-icons">
+                    event
                   </span>
 
-                </div>
+                  <div>
 
-              </div>
+                    <strong>
+                      {{ formatarData(escala.data) }}
+                    </strong>
 
-            </header>
-
-
-            <div class="escala-funcoes">
-
-              @for (
-                funcao of obterFuncoesPreenchidas(
-                  escala
-                );
-                track funcao
-              ) {
-
-                <div class="funcao-item">
-
-                  <strong class="funcao-nome">
-                    {{ funcao }}
-                  </strong>
-
-
-                  <div class="funcao-integrantes">
-
-                    @for (
-                      integrante of
-                      escala.funcoes[funcao];
-                      track integrante.id
-                    ) {
-
-                      <span class="integrante-tag">
-                        {{ integrante.nome }}
-                      </span>
-
-                    }
+                    <span>
+                      Escala do Ministério de Mídia
+                    </span>
 
                   </div>
 
                 </div>
 
-              }
-
-            </div>
-
-          </article>
-
-        }
-
-      </section>
+              </header>
 
 
-      <div class="download-actions">
+              <div class="escala-funcoes">
 
-        <app-portal-button
-          icon="picture_as_pdf"
-          [loading]="gerandoPdf"
-          loadingText="Gerando PDF"
-          (buttonClick)="baixarPdf()">
-          Baixar Escala em PDF
-        </app-portal-button>
+                @for (
+                  funcao of obterFuncoesPreenchidas(escala);
+                  track funcao
+                ) {
 
-      </div>
+                  <div class="funcao-item">
+
+                    <strong class="funcao-nome">
+                      {{ funcao }}
+                    </strong>
+
+
+                    <div class="funcao-integrantes">
+
+                      @for (
+                        integrante of escala.funcoes[funcao];
+                        track integrante.id
+                      ) {
+
+                        <span class="integrante-tag">
+                          {{ integrante.nome }}
+                        </span>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </article>
+
+          }
+
+        </section>
+
+
+        <div class="download-actions">
+
+          <app-portal-button
+            icon="picture_as_pdf"
+            [loading]="gerandoPdf"
+            loadingText="Gerando PDF"
+            (buttonClick)="baixarPdf()"
+          >
+
+            Baixar Escala em PDF
+
+          </app-portal-button>
+
+        </div>
+
+      }
 
     }
 
   </section>
+
 </main>

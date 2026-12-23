@@ -1,29 +1,44 @@
 <main class="download-escala-page">
+
   <section class="download-escala-container">
 
     <div>
+
       <app-portal-button
         variant="text"
         icon="arrow_back"
-        (buttonClick)="voltar()">
+        (buttonClick)="voltar()"
+      >
         Voltar
       </app-portal-button>
+
     </div>
 
-    <header class="download-escala-header">
-      <span>Ministério de Louvor</span>
 
-      <h1>Download da Escala</h1>
+    <header class="download-escala-header">
+
+      <span>
+        Ministério de Louvor
+      </span>
+
+      <h1>
+        Download da Escala
+      </h1>
 
       <p>
-        Visualize as escalas criadas antes de gerar o arquivo em PDF.
+        Selecione o mês desejado,
+        visualize as escalas criadas
+        e gere o arquivo em PDF.
       </p>
+
     </header>
+
 
     @if (carregando) {
 
       <app-portal-loading
-        message="Carregando escalas...">
+        message="Carregando escalas..."
+      >
       </app-portal-loading>
 
     } @else if (escalas.length === 0) {
@@ -31,95 +46,173 @@
       <app-portal-empty-state
         icon="event_busy"
         title="Nenhuma escala criada"
-        message="Ainda não existem escalas do Ministério de Louvor para exibir.">
+        message="Ainda não existem escalas do Ministério de Louvor para exibir."
+      >
       </app-portal-empty-state>
 
     } @else {
 
-      <section class="escalas-lista">
+      <!-- FILTRO DE MÊS -->
 
-        @for (
-          escala of escalas;
-          track escala._id
-        ) {
+      <section class="filtro-mes">
 
-          <article class="escala-card">
+        <div class="filtro-mes__campo">
 
-            <header class="escala-card-header">
+          <label for="mes-escala">
+            Selecione o mês
+          </label>
 
-              <div class="escala-data">
+          <select
+            id="mes-escala"
+            [ngModel]="mesSelecionado"
+            (ngModelChange)="selecionarMes($event)"
+          >
 
-                <span class="material-icons">
-                  event
-                </span>
+            @for (
+              mes of mesesOpcoes;
+              track mes.id
+            ) {
 
-                <div>
-                  <strong>
-                    {{ formatarData(escala.data) }}
-                  </strong>
+              <option [value]="mes.id">
 
-                  <span>
-                    Escala do Ministério de Louvor
+                {{ mes.nome }}
+
+              </option>
+
+            }
+
+          </select>
+
+        </div>
+
+
+        <div class="filtro-mes__resumo">
+
+          <strong>
+
+            {{ escalasFiltradas.length }}
+
+          </strong>
+
+          <span>
+            Escalas no mês selecionado
+          </span>
+
+        </div>
+
+      </section>
+
+
+      @if (escalasFiltradas.length === 0) {
+
+        <app-portal-empty-state
+          icon="event_busy"
+          title="Nenhuma escala neste mês"
+          message="Não existem escalas criadas para o mês selecionado."
+        >
+        </app-portal-empty-state>
+
+      } @else {
+
+        <section class="escalas-lista">
+
+          @for (
+            escala of escalasFiltradas;
+            track escala._id
+          ) {
+
+            <article class="escala-card">
+
+              <header class="escala-card-header">
+
+                <div class="escala-data">
+
+                  <span class="material-icons">
+                    event
                   </span>
-                </div>
 
-              </div>
+                  <div>
 
-            </header>
+                    <strong>
+                      {{ formatarData(escala.data) }}
+                    </strong>
 
-            <div class="escala-funcoes">
-
-              @for (
-                funcao of obterFuncoesPreenchidas(escala);
-                track funcao
-              ) {
-
-                <div class="funcao-item">
-
-                  <strong class="funcao-nome">
-                    {{ funcao }}
-                  </strong>
-
-                  <div class="funcao-integrantes">
-
-                    @for (
-                      integrante of escala.funcoes[funcao];
-                      track integrante.id
-                    ) {
-
-                      <span class="integrante-tag">
-                        {{ integrante.nome }}
-                      </span>
-
-                    }
+                    <span>
+                      Escala do Ministério de Louvor
+                    </span>
 
                   </div>
 
                 </div>
 
-              }
+              </header>
 
-            </div>
 
-          </article>
+              <div class="escala-funcoes">
 
-        }
+                @for (
+                  funcao of obterFuncoesPreenchidas(escala);
+                  track funcao
+                ) {
 
-      </section>
+                  <div class="funcao-item">
 
-      <div class="download-actions">
+                    <strong class="funcao-nome">
 
-        <app-portal-button
+                      {{ funcao }}
+
+                    </strong>
+
+
+                    <div class="funcao-integrantes">
+
+                      @for (
+                        integrante of escala.funcoes[funcao];
+                        track integrante.id
+                      ) {
+
+                        <span class="integrante-tag">
+
+                          {{ integrante.nome }}
+
+                        </span>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                }
+
+              </div>
+
+            </article>
+
+          }
+
+        </section>
+
+
+        <div class="download-actions">
+
+          <app-portal-button
             icon="picture_as_pdf"
             [loading]="gerandoPdf"
             loadingText="Gerando PDF"
-            (buttonClick)="baixarPdf()">
-            Baixar Escala em PDF
-        </app-portal-button>
+            (buttonClick)="baixarPdf()"
+          >
 
-      </div>
+            Baixar Escala em PDF
+
+          </app-portal-button>
+
+        </div>
+
+      }
 
     }
 
   </section>
+
 </main>
